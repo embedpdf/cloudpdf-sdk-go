@@ -31661,9 +31661,10 @@ var (
 	annotationDraftWidgetFieldTextAlign         = big.NewInt(1 << 41)
 	annotationDraftWidgetFieldCaption           = big.NewInt(1 << 42)
 	annotationDraftWidgetFieldCheckStyle        = big.NewInt(1 << 43)
-	annotationDraftWidgetFieldField             = big.NewInt(1 << 44)
-	annotationDraftWidgetFieldFieldKind         = big.NewInt(1 << 45)
-	annotationDraftWidgetFieldHasMark           = big.NewInt(1 << 46)
+	annotationDraftWidgetFieldLayout            = big.NewInt(1 << 44)
+	annotationDraftWidgetFieldField             = big.NewInt(1 << 45)
+	annotationDraftWidgetFieldFieldKind         = big.NewInt(1 << 46)
+	annotationDraftWidgetFieldHasMark           = big.NewInt(1 << 47)
 )
 
 type AnnotationDraftWidget struct {
@@ -31711,6 +31712,7 @@ type AnnotationDraftWidget struct {
 	TextAlign         *AnnotationDraftWidgetTextAlign   `json:"textAlign,omitempty" url:"textAlign,omitempty"`
 	Caption           *string                           `json:"caption,omitempty" url:"caption,omitempty"`
 	CheckStyle        *AnnotationDraftWidgetCheckStyle  `json:"checkStyle,omitempty" url:"checkStyle,omitempty"`
+	Layout            *AnnotationDraftWidgetLayout      `json:"layout,omitempty" url:"layout,omitempty"`
 	Field             any                               `json:"field,omitempty" url:"field,omitempty"`
 	FieldKind         any                               `json:"fieldKind,omitempty" url:"fieldKind,omitempty"`
 	HasMark           any                               `json:"hasMark,omitempty" url:"hasMark,omitempty"`
@@ -32028,6 +32030,13 @@ func (a *AnnotationDraftWidget) GetCheckStyle() *AnnotationDraftWidgetCheckStyle
 		return nil
 	}
 	return a.CheckStyle
+}
+
+func (a *AnnotationDraftWidget) GetLayout() *AnnotationDraftWidgetLayout {
+	if a == nil {
+		return nil
+	}
+	return a.Layout
 }
 
 func (a *AnnotationDraftWidget) GetField() any {
@@ -32373,6 +32382,13 @@ func (a *AnnotationDraftWidget) SetCheckStyle(checkStyle *AnnotationDraftWidgetC
 	a.require(annotationDraftWidgetFieldCheckStyle)
 }
 
+// SetLayout sets the Layout field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AnnotationDraftWidget) SetLayout(layout *AnnotationDraftWidgetLayout) {
+	a.Layout = layout
+	a.require(annotationDraftWidgetFieldLayout)
+}
+
 // SetField sets the Field field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (a *AnnotationDraftWidget) SetField(field any) {
@@ -32694,6 +32710,43 @@ func NewAnnotationDraftWidgetCheckStyleFromString(s string) (AnnotationDraftWidg
 }
 
 func (a AnnotationDraftWidgetCheckStyle) Ptr() *AnnotationDraftWidgetCheckStyle {
+	return &a
+}
+
+type AnnotationDraftWidgetLayout string
+
+const (
+	AnnotationDraftWidgetLayoutCaption      AnnotationDraftWidgetLayout = "caption"
+	AnnotationDraftWidgetLayoutImage        AnnotationDraftWidgetLayout = "image"
+	AnnotationDraftWidgetLayoutCaptionBelow AnnotationDraftWidgetLayout = "caption-below"
+	AnnotationDraftWidgetLayoutCaptionAbove AnnotationDraftWidgetLayout = "caption-above"
+	AnnotationDraftWidgetLayoutCaptionRight AnnotationDraftWidgetLayout = "caption-right"
+	AnnotationDraftWidgetLayoutCaptionLeft  AnnotationDraftWidgetLayout = "caption-left"
+	AnnotationDraftWidgetLayoutCaptionOver  AnnotationDraftWidgetLayout = "caption-over"
+)
+
+func NewAnnotationDraftWidgetLayoutFromString(s string) (AnnotationDraftWidgetLayout, error) {
+	switch s {
+	case "caption":
+		return AnnotationDraftWidgetLayoutCaption, nil
+	case "image":
+		return AnnotationDraftWidgetLayoutImage, nil
+	case "caption-below":
+		return AnnotationDraftWidgetLayoutCaptionBelow, nil
+	case "caption-above":
+		return AnnotationDraftWidgetLayoutCaptionAbove, nil
+	case "caption-right":
+		return AnnotationDraftWidgetLayoutCaptionRight, nil
+	case "caption-left":
+		return AnnotationDraftWidgetLayoutCaptionLeft, nil
+	case "caption-over":
+		return AnnotationDraftWidgetLayoutCaptionOver, nil
+	}
+	var t AnnotationDraftWidgetLayout
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (a AnnotationDraftWidgetLayout) Ptr() *AnnotationDraftWidgetLayout {
 	return &a
 }
 
@@ -65764,10 +65817,12 @@ type ChangeItem struct {
 	FormsReset                  *ChangeItemFormsReset
 	FormsCreate                 *ChangeItemFormsCreate
 	FormsCopy                   *ChangeItemFormsCopy
+	FormsRepeat                 *ChangeItemFormsRepeat
 	FormsUpdate                 *ChangeItemFormsUpdate
 	FormsDelete                 *ChangeItemFormsDelete
 	FormsRestore                *ChangeItemFormsRestore
 	FormsSetSignatureAppearance *ChangeItemFormsSetSignatureAppearance
+	FormsSetButtonImage         *ChangeItemFormsSetButtonImage
 	FormsAddWidget              *ChangeItemFormsAddWidget
 	FormsRemoveWidget           *ChangeItemFormsRemoveWidget
 	FormsDeleteWidget           *ChangeItemFormsDeleteWidget
@@ -65895,6 +65950,13 @@ func (c *ChangeItem) GetFormsCopy() *ChangeItemFormsCopy {
 	return c.FormsCopy
 }
 
+func (c *ChangeItem) GetFormsRepeat() *ChangeItemFormsRepeat {
+	if c == nil {
+		return nil
+	}
+	return c.FormsRepeat
+}
+
 func (c *ChangeItem) GetFormsUpdate() *ChangeItemFormsUpdate {
 	if c == nil {
 		return nil
@@ -65921,6 +65983,13 @@ func (c *ChangeItem) GetFormsSetSignatureAppearance() *ChangeItemFormsSetSignatu
 		return nil
 	}
 	return c.FormsSetSignatureAppearance
+}
+
+func (c *ChangeItem) GetFormsSetButtonImage() *ChangeItemFormsSetButtonImage {
+	if c == nil {
+		return nil
+	}
+	return c.FormsSetButtonImage
 }
 
 func (c *ChangeItem) GetFormsAddWidget() *ChangeItemFormsAddWidget {
@@ -66188,6 +66257,12 @@ func (c *ChangeItem) UnmarshalJSON(data []byte) error {
 			return err
 		}
 		c.FormsCopy = value
+	case "forms.repeat":
+		value := new(ChangeItemFormsRepeat)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		c.FormsRepeat = value
 	case "forms.update":
 		value := new(ChangeItemFormsUpdate)
 		if err := json.Unmarshal(data, &value); err != nil {
@@ -66212,6 +66287,12 @@ func (c *ChangeItem) UnmarshalJSON(data []byte) error {
 			return err
 		}
 		c.FormsSetSignatureAppearance = value
+	case "forms.setButtonImage":
+		value := new(ChangeItemFormsSetButtonImage)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		c.FormsSetButtonImage = value
 	case "forms.addWidget":
 		value := new(ChangeItemFormsAddWidget)
 		if err := json.Unmarshal(data, &value); err != nil {
@@ -66410,6 +66491,9 @@ func (c ChangeItem) MarshalJSON() ([]byte, error) {
 	if c.FormsCopy != nil {
 		return internal.MarshalJSONWithExtraProperty(c.FormsCopy, "type", "forms.copy")
 	}
+	if c.FormsRepeat != nil {
+		return internal.MarshalJSONWithExtraProperty(c.FormsRepeat, "type", "forms.repeat")
+	}
 	if c.FormsUpdate != nil {
 		return internal.MarshalJSONWithExtraProperty(c.FormsUpdate, "type", "forms.update")
 	}
@@ -66421,6 +66505,9 @@ func (c ChangeItem) MarshalJSON() ([]byte, error) {
 	}
 	if c.FormsSetSignatureAppearance != nil {
 		return internal.MarshalJSONWithExtraProperty(c.FormsSetSignatureAppearance, "type", "forms.setSignatureAppearance")
+	}
+	if c.FormsSetButtonImage != nil {
+		return internal.MarshalJSONWithExtraProperty(c.FormsSetButtonImage, "type", "forms.setButtonImage")
 	}
 	if c.FormsAddWidget != nil {
 		return internal.MarshalJSONWithExtraProperty(c.FormsAddWidget, "type", "forms.addWidget")
@@ -66517,10 +66604,12 @@ type ChangeItemVisitor interface {
 	VisitFormsReset(*ChangeItemFormsReset) error
 	VisitFormsCreate(*ChangeItemFormsCreate) error
 	VisitFormsCopy(*ChangeItemFormsCopy) error
+	VisitFormsRepeat(*ChangeItemFormsRepeat) error
 	VisitFormsUpdate(*ChangeItemFormsUpdate) error
 	VisitFormsDelete(*ChangeItemFormsDelete) error
 	VisitFormsRestore(*ChangeItemFormsRestore) error
 	VisitFormsSetSignatureAppearance(*ChangeItemFormsSetSignatureAppearance) error
+	VisitFormsSetButtonImage(*ChangeItemFormsSetButtonImage) error
 	VisitFormsAddWidget(*ChangeItemFormsAddWidget) error
 	VisitFormsRemoveWidget(*ChangeItemFormsRemoveWidget) error
 	VisitFormsDeleteWidget(*ChangeItemFormsDeleteWidget) error
@@ -66588,6 +66677,9 @@ func (c *ChangeItem) Accept(visitor ChangeItemVisitor) error {
 	if c.FormsCopy != nil {
 		return visitor.VisitFormsCopy(c.FormsCopy)
 	}
+	if c.FormsRepeat != nil {
+		return visitor.VisitFormsRepeat(c.FormsRepeat)
+	}
 	if c.FormsUpdate != nil {
 		return visitor.VisitFormsUpdate(c.FormsUpdate)
 	}
@@ -66599,6 +66691,9 @@ func (c *ChangeItem) Accept(visitor ChangeItemVisitor) error {
 	}
 	if c.FormsSetSignatureAppearance != nil {
 		return visitor.VisitFormsSetSignatureAppearance(c.FormsSetSignatureAppearance)
+	}
+	if c.FormsSetButtonImage != nil {
+		return visitor.VisitFormsSetButtonImage(c.FormsSetButtonImage)
 	}
 	if c.FormsAddWidget != nil {
 		return visitor.VisitFormsAddWidget(c.FormsAddWidget)
@@ -66722,6 +66817,9 @@ func (c *ChangeItem) validate() error {
 	if c.FormsCopy != nil {
 		fields = append(fields, "forms.copy")
 	}
+	if c.FormsRepeat != nil {
+		fields = append(fields, "forms.repeat")
+	}
 	if c.FormsUpdate != nil {
 		fields = append(fields, "forms.update")
 	}
@@ -66733,6 +66831,9 @@ func (c *ChangeItem) validate() error {
 	}
 	if c.FormsSetSignatureAppearance != nil {
 		fields = append(fields, "forms.setSignatureAppearance")
+	}
+	if c.FormsSetButtonImage != nil {
+		fields = append(fields, "forms.setButtonImage")
 	}
 	if c.FormsAddWidget != nil {
 		fields = append(fields, "forms.addWidget")
@@ -69478,6 +69579,371 @@ func (c *ChangeItemFormsReorderWidgets) String() string {
 }
 
 var (
+	changeItemFormsRepeatFieldUndone           = big.NewInt(1 << 0)
+	changeItemFormsRepeatFieldAs               = big.NewInt(1 << 1)
+	changeItemFormsRepeatFieldFields           = big.NewInt(1 << 2)
+	changeItemFormsRepeatFieldWidgets          = big.NewInt(1 << 3)
+	changeItemFormsRepeatFieldDropped          = big.NewInt(1 << 4)
+	changeItemFormsRepeatFieldCalculationOrder = big.NewInt(1 << 5)
+	changeItemFormsRepeatFieldMeta             = big.NewInt(1 << 6)
+)
+
+type ChangeItemFormsRepeat struct {
+	Undone           *bool                               `json:"undone,omitempty" url:"undone,omitempty"`
+	As               ChangeItemFormsRepeatAs             `json:"as" url:"as"`
+	Fields           []*FormField                        `json:"fields" url:"fields"`
+	Widgets          []*WidgetAnnotation                 `json:"widgets" url:"widgets"`
+	Dropped          []*ChangeItemFormsRepeatDroppedItem `json:"dropped" url:"dropped"`
+	CalculationOrder []*FormFieldRef                     `json:"calculationOrder,omitempty" url:"calculationOrder,omitempty"`
+	Meta             *FormMutationMeta                   `json:"meta" url:"meta"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ChangeItemFormsRepeat) GetUndone() *bool {
+	if c == nil {
+		return nil
+	}
+	return c.Undone
+}
+
+func (c *ChangeItemFormsRepeat) GetAs() ChangeItemFormsRepeatAs {
+	if c == nil {
+		return ""
+	}
+	return c.As
+}
+
+func (c *ChangeItemFormsRepeat) GetFields() []*FormField {
+	if c == nil {
+		return nil
+	}
+	return c.Fields
+}
+
+func (c *ChangeItemFormsRepeat) GetWidgets() []*WidgetAnnotation {
+	if c == nil {
+		return nil
+	}
+	return c.Widgets
+}
+
+func (c *ChangeItemFormsRepeat) GetDropped() []*ChangeItemFormsRepeatDroppedItem {
+	if c == nil {
+		return nil
+	}
+	return c.Dropped
+}
+
+func (c *ChangeItemFormsRepeat) GetCalculationOrder() []*FormFieldRef {
+	if c == nil {
+		return nil
+	}
+	return c.CalculationOrder
+}
+
+func (c *ChangeItemFormsRepeat) GetMeta() *FormMutationMeta {
+	if c == nil {
+		return nil
+	}
+	return c.Meta
+}
+
+func (c *ChangeItemFormsRepeat) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ChangeItemFormsRepeat) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetUndone sets the Undone field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ChangeItemFormsRepeat) SetUndone(undone *bool) {
+	c.Undone = undone
+	c.require(changeItemFormsRepeatFieldUndone)
+}
+
+// SetAs sets the As field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ChangeItemFormsRepeat) SetAs(as ChangeItemFormsRepeatAs) {
+	c.As = as
+	c.require(changeItemFormsRepeatFieldAs)
+}
+
+// SetFields sets the Fields field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ChangeItemFormsRepeat) SetFields(fields []*FormField) {
+	c.Fields = fields
+	c.require(changeItemFormsRepeatFieldFields)
+}
+
+// SetWidgets sets the Widgets field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ChangeItemFormsRepeat) SetWidgets(widgets []*WidgetAnnotation) {
+	c.Widgets = widgets
+	c.require(changeItemFormsRepeatFieldWidgets)
+}
+
+// SetDropped sets the Dropped field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ChangeItemFormsRepeat) SetDropped(dropped []*ChangeItemFormsRepeatDroppedItem) {
+	c.Dropped = dropped
+	c.require(changeItemFormsRepeatFieldDropped)
+}
+
+// SetCalculationOrder sets the CalculationOrder field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ChangeItemFormsRepeat) SetCalculationOrder(calculationOrder []*FormFieldRef) {
+	c.CalculationOrder = calculationOrder
+	c.require(changeItemFormsRepeatFieldCalculationOrder)
+}
+
+// SetMeta sets the Meta field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ChangeItemFormsRepeat) SetMeta(meta *FormMutationMeta) {
+	c.Meta = meta
+	c.require(changeItemFormsRepeatFieldMeta)
+}
+
+func (c *ChangeItemFormsRepeat) UnmarshalJSON(data []byte) error {
+	type unmarshaler ChangeItemFormsRepeat
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = ChangeItemFormsRepeat(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ChangeItemFormsRepeat) MarshalJSON() ([]byte, error) {
+	type embed ChangeItemFormsRepeat
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ChangeItemFormsRepeat) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+type ChangeItemFormsRepeatAs string
+
+const (
+	ChangeItemFormsRepeatAsBoxes  ChangeItemFormsRepeatAs = "boxes"
+	ChangeItemFormsRepeatAsFields ChangeItemFormsRepeatAs = "fields"
+)
+
+func NewChangeItemFormsRepeatAsFromString(s string) (ChangeItemFormsRepeatAs, error) {
+	switch s {
+	case "boxes":
+		return ChangeItemFormsRepeatAsBoxes, nil
+	case "fields":
+		return ChangeItemFormsRepeatAsFields, nil
+	}
+	var t ChangeItemFormsRepeatAs
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (c ChangeItemFormsRepeatAs) Ptr() *ChangeItemFormsRepeatAs {
+	return &c
+}
+
+var (
+	changeItemFormsRepeatDroppedItemFieldRef    = big.NewInt(1 << 0)
+	changeItemFormsRepeatDroppedItemFieldWidget = big.NewInt(1 << 1)
+	changeItemFormsRepeatDroppedItemFieldField  = big.NewInt(1 << 2)
+	changeItemFormsRepeatDroppedItemFieldReason = big.NewInt(1 << 3)
+)
+
+type ChangeItemFormsRepeatDroppedItem struct {
+	Ref    *FormFieldRef                          `json:"ref,omitempty" url:"ref,omitempty"`
+	Widget *AnnotationRef                         `json:"widget,omitempty" url:"widget,omitempty"`
+	Field  *string                                `json:"field,omitempty" url:"field,omitempty"`
+	Reason ChangeItemFormsRepeatDroppedItemReason `json:"reason" url:"reason"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ChangeItemFormsRepeatDroppedItem) GetRef() *FormFieldRef {
+	if c == nil {
+		return nil
+	}
+	return c.Ref
+}
+
+func (c *ChangeItemFormsRepeatDroppedItem) GetWidget() *AnnotationRef {
+	if c == nil {
+		return nil
+	}
+	return c.Widget
+}
+
+func (c *ChangeItemFormsRepeatDroppedItem) GetField() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Field
+}
+
+func (c *ChangeItemFormsRepeatDroppedItem) GetReason() ChangeItemFormsRepeatDroppedItemReason {
+	if c == nil {
+		return ""
+	}
+	return c.Reason
+}
+
+func (c *ChangeItemFormsRepeatDroppedItem) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ChangeItemFormsRepeatDroppedItem) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetRef sets the Ref field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ChangeItemFormsRepeatDroppedItem) SetRef(ref *FormFieldRef) {
+	c.Ref = ref
+	c.require(changeItemFormsRepeatDroppedItemFieldRef)
+}
+
+// SetWidget sets the Widget field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ChangeItemFormsRepeatDroppedItem) SetWidget(widget *AnnotationRef) {
+	c.Widget = widget
+	c.require(changeItemFormsRepeatDroppedItemFieldWidget)
+}
+
+// SetField sets the Field field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ChangeItemFormsRepeatDroppedItem) SetField(field *string) {
+	c.Field = field
+	c.require(changeItemFormsRepeatDroppedItemFieldField)
+}
+
+// SetReason sets the Reason field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ChangeItemFormsRepeatDroppedItem) SetReason(reason ChangeItemFormsRepeatDroppedItemReason) {
+	c.Reason = reason
+	c.require(changeItemFormsRepeatDroppedItemFieldReason)
+}
+
+func (c *ChangeItemFormsRepeatDroppedItem) UnmarshalJSON(data []byte) error {
+	type unmarshaler ChangeItemFormsRepeatDroppedItem
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = ChangeItemFormsRepeatDroppedItem(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ChangeItemFormsRepeatDroppedItem) MarshalJSON() ([]byte, error) {
+	type embed ChangeItemFormsRepeatDroppedItem
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ChangeItemFormsRepeatDroppedItem) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+type ChangeItemFormsRepeatDroppedItemReason string
+
+const (
+	ChangeItemFormsRepeatDroppedItemReasonNameConflict      ChangeItemFormsRepeatDroppedItemReason = "name-conflict"
+	ChangeItemFormsRepeatDroppedItemReasonNoField           ChangeItemFormsRepeatDroppedItemReason = "no-field"
+	ChangeItemFormsRepeatDroppedItemReasonUnsupportedKind   ChangeItemFormsRepeatDroppedItemReason = "unsupported-kind"
+	ChangeItemFormsRepeatDroppedItemReasonScriptNotAllowed  ChangeItemFormsRepeatDroppedItemReason = "script-not-allowed"
+	ChangeItemFormsRepeatDroppedItemReasonUnsupportedAction ChangeItemFormsRepeatDroppedItemReason = "unsupported-action"
+)
+
+func NewChangeItemFormsRepeatDroppedItemReasonFromString(s string) (ChangeItemFormsRepeatDroppedItemReason, error) {
+	switch s {
+	case "name-conflict":
+		return ChangeItemFormsRepeatDroppedItemReasonNameConflict, nil
+	case "no-field":
+		return ChangeItemFormsRepeatDroppedItemReasonNoField, nil
+	case "unsupported-kind":
+		return ChangeItemFormsRepeatDroppedItemReasonUnsupportedKind, nil
+	case "script-not-allowed":
+		return ChangeItemFormsRepeatDroppedItemReasonScriptNotAllowed, nil
+	case "unsupported-action":
+		return ChangeItemFormsRepeatDroppedItemReasonUnsupportedAction, nil
+	}
+	var t ChangeItemFormsRepeatDroppedItemReason
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (c ChangeItemFormsRepeatDroppedItemReason) Ptr() *ChangeItemFormsRepeatDroppedItemReason {
+	return &c
+}
+
+var (
 	changeItemFormsResetFieldSkipped = big.NewInt(1 << 0)
 	changeItemFormsResetFieldFields  = big.NewInt(1 << 1)
 	changeItemFormsResetFieldWidgets = big.NewInt(1 << 2)
@@ -69960,6 +70426,138 @@ func (c *ChangeItemFormsSetAppearanceText) MarshalJSON() ([]byte, error) {
 }
 
 func (c *ChangeItemFormsSetAppearanceText) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	changeItemFormsSetButtonImageFieldField            = big.NewInt(1 << 0)
+	changeItemFormsSetButtonImageFieldWidgets          = big.NewInt(1 << 1)
+	changeItemFormsSetButtonImageFieldCalculationOrder = big.NewInt(1 << 2)
+	changeItemFormsSetButtonImageFieldMeta             = big.NewInt(1 << 3)
+)
+
+type ChangeItemFormsSetButtonImage struct {
+	Field            *FormField          `json:"field" url:"field"`
+	Widgets          []*WidgetAnnotation `json:"widgets" url:"widgets"`
+	CalculationOrder []*FormFieldRef     `json:"calculationOrder,omitempty" url:"calculationOrder,omitempty"`
+	Meta             *FormMutationMeta   `json:"meta" url:"meta"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ChangeItemFormsSetButtonImage) GetField() *FormField {
+	if c == nil {
+		return nil
+	}
+	return c.Field
+}
+
+func (c *ChangeItemFormsSetButtonImage) GetWidgets() []*WidgetAnnotation {
+	if c == nil {
+		return nil
+	}
+	return c.Widgets
+}
+
+func (c *ChangeItemFormsSetButtonImage) GetCalculationOrder() []*FormFieldRef {
+	if c == nil {
+		return nil
+	}
+	return c.CalculationOrder
+}
+
+func (c *ChangeItemFormsSetButtonImage) GetMeta() *FormMutationMeta {
+	if c == nil {
+		return nil
+	}
+	return c.Meta
+}
+
+func (c *ChangeItemFormsSetButtonImage) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ChangeItemFormsSetButtonImage) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetField sets the Field field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ChangeItemFormsSetButtonImage) SetField(field *FormField) {
+	c.Field = field
+	c.require(changeItemFormsSetButtonImageFieldField)
+}
+
+// SetWidgets sets the Widgets field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ChangeItemFormsSetButtonImage) SetWidgets(widgets []*WidgetAnnotation) {
+	c.Widgets = widgets
+	c.require(changeItemFormsSetButtonImageFieldWidgets)
+}
+
+// SetCalculationOrder sets the CalculationOrder field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ChangeItemFormsSetButtonImage) SetCalculationOrder(calculationOrder []*FormFieldRef) {
+	c.CalculationOrder = calculationOrder
+	c.require(changeItemFormsSetButtonImageFieldCalculationOrder)
+}
+
+// SetMeta sets the Meta field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ChangeItemFormsSetButtonImage) SetMeta(meta *FormMutationMeta) {
+	c.Meta = meta
+	c.require(changeItemFormsSetButtonImageFieldMeta)
+}
+
+func (c *ChangeItemFormsSetButtonImage) UnmarshalJSON(data []byte) error {
+	type unmarshaler ChangeItemFormsSetButtonImage
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = ChangeItemFormsSetButtonImage(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ChangeItemFormsSetButtonImage) MarshalJSON() ([]byte, error) {
+	type embed ChangeItemFormsSetButtonImage
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ChangeItemFormsSetButtonImage) String() string {
 	if c == nil {
 		return "<nil>"
 	}
@@ -74631,6 +75229,7 @@ const (
 	ChangeItemSkippedOpFormsReset                  ChangeItemSkippedOp = "forms.reset"
 	ChangeItemSkippedOpFormsCreate                 ChangeItemSkippedOp = "forms.create"
 	ChangeItemSkippedOpFormsCopy                   ChangeItemSkippedOp = "forms.copy"
+	ChangeItemSkippedOpFormsRepeat                 ChangeItemSkippedOp = "forms.repeat"
 	ChangeItemSkippedOpFormsUpdate                 ChangeItemSkippedOp = "forms.update"
 	ChangeItemSkippedOpFormsDelete                 ChangeItemSkippedOp = "forms.delete"
 	ChangeItemSkippedOpFormsAddWidget              ChangeItemSkippedOp = "forms.addWidget"
@@ -74640,6 +75239,7 @@ const (
 	ChangeItemSkippedOpFormsReorderWidgets         ChangeItemSkippedOp = "forms.reorderWidgets"
 	ChangeItemSkippedOpFormsUpdateWidget           ChangeItemSkippedOp = "forms.updateWidget"
 	ChangeItemSkippedOpFormsSetSignatureAppearance ChangeItemSkippedOp = "forms.setSignatureAppearance"
+	ChangeItemSkippedOpFormsSetButtonImage         ChangeItemSkippedOp = "forms.setButtonImage"
 	ChangeItemSkippedOpMetadataUpdate              ChangeItemSkippedOp = "metadata.update"
 	ChangeItemSkippedOpMetadataUpdateCustom        ChangeItemSkippedOp = "metadata.updateCustom"
 	ChangeItemSkippedOpOutlineCreate               ChangeItemSkippedOp = "outline.create"
@@ -74687,6 +75287,8 @@ func NewChangeItemSkippedOpFromString(s string) (ChangeItemSkippedOp, error) {
 		return ChangeItemSkippedOpFormsCreate, nil
 	case "forms.copy":
 		return ChangeItemSkippedOpFormsCopy, nil
+	case "forms.repeat":
+		return ChangeItemSkippedOpFormsRepeat, nil
 	case "forms.update":
 		return ChangeItemSkippedOpFormsUpdate, nil
 	case "forms.delete":
@@ -74705,6 +75307,8 @@ func NewChangeItemSkippedOpFromString(s string) (ChangeItemSkippedOp, error) {
 		return ChangeItemSkippedOpFormsUpdateWidget, nil
 	case "forms.setSignatureAppearance":
 		return ChangeItemSkippedOpFormsSetSignatureAppearance, nil
+	case "forms.setButtonImage":
+		return ChangeItemSkippedOpFormsSetButtonImage, nil
 	case "metadata.update":
 		return ChangeItemSkippedOpMetadataUpdate, nil
 	case "metadata.updateCustom":
@@ -74769,6 +75373,7 @@ type ChangeOp struct {
 	FormsReset                  *ChangeOpFormsReset
 	FormsCreate                 *ChangeOpFormsCreate
 	FormsCopy                   *ChangeOpFormsCopy
+	FormsRepeat                 *ChangeOpFormsRepeat
 	FormsUpdate                 *ChangeOpFormsUpdate
 	FormsDelete                 *ChangeOpFormsDelete
 	FormsAddWidget              *ChangeOpFormsAddWidget
@@ -74778,6 +75383,7 @@ type ChangeOp struct {
 	FormsReorderWidgets         *ChangeOpFormsReorderWidgets
 	FormsUpdateWidget           *ChangeOpFormsUpdateWidget
 	FormsSetSignatureAppearance *ChangeOpFormsSetSignatureAppearance
+	FormsSetButtonImage         *ChangeOpFormsSetButtonImage
 	MetadataUpdate              *ChangeOpMetadataUpdate
 	MetadataUpdateCustom        *ChangeOpMetadataUpdateCustom
 	OutlineCreate               *ChangeOpOutlineCreate
@@ -74881,6 +75487,13 @@ func (c *ChangeOp) GetFormsCopy() *ChangeOpFormsCopy {
 	return c.FormsCopy
 }
 
+func (c *ChangeOp) GetFormsRepeat() *ChangeOpFormsRepeat {
+	if c == nil {
+		return nil
+	}
+	return c.FormsRepeat
+}
+
 func (c *ChangeOp) GetFormsUpdate() *ChangeOpFormsUpdate {
 	if c == nil {
 		return nil
@@ -74942,6 +75555,13 @@ func (c *ChangeOp) GetFormsSetSignatureAppearance() *ChangeOpFormsSetSignatureAp
 		return nil
 	}
 	return c.FormsSetSignatureAppearance
+}
+
+func (c *ChangeOp) GetFormsSetButtonImage() *ChangeOpFormsSetButtonImage {
+	if c == nil {
+		return nil
+	}
+	return c.FormsSetButtonImage
 }
 
 func (c *ChangeOp) GetMetadataUpdate() *ChangeOpMetadataUpdate {
@@ -75127,6 +75747,12 @@ func (c *ChangeOp) UnmarshalJSON(data []byte) error {
 			return err
 		}
 		c.FormsCopy = value
+	case "forms.repeat":
+		value := new(ChangeOpFormsRepeat)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		c.FormsRepeat = value
 	case "forms.update":
 		value := new(ChangeOpFormsUpdate)
 		if err := json.Unmarshal(data, &value); err != nil {
@@ -75181,6 +75807,12 @@ func (c *ChangeOp) UnmarshalJSON(data []byte) error {
 			return err
 		}
 		c.FormsSetSignatureAppearance = value
+	case "forms.setButtonImage":
+		value := new(ChangeOpFormsSetButtonImage)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		c.FormsSetButtonImage = value
 	case "metadata.update":
 		value := new(ChangeOpMetadataUpdate)
 		if err := json.Unmarshal(data, &value); err != nil {
@@ -75313,6 +75945,9 @@ func (c ChangeOp) MarshalJSON() ([]byte, error) {
 	if c.FormsCopy != nil {
 		return internal.MarshalJSONWithExtraProperty(c.FormsCopy, "type", "forms.copy")
 	}
+	if c.FormsRepeat != nil {
+		return internal.MarshalJSONWithExtraProperty(c.FormsRepeat, "type", "forms.repeat")
+	}
 	if c.FormsUpdate != nil {
 		return internal.MarshalJSONWithExtraProperty(c.FormsUpdate, "type", "forms.update")
 	}
@@ -75339,6 +75974,9 @@ func (c ChangeOp) MarshalJSON() ([]byte, error) {
 	}
 	if c.FormsSetSignatureAppearance != nil {
 		return internal.MarshalJSONWithExtraProperty(c.FormsSetSignatureAppearance, "type", "forms.setSignatureAppearance")
+	}
+	if c.FormsSetButtonImage != nil {
+		return internal.MarshalJSONWithExtraProperty(c.FormsSetButtonImage, "type", "forms.setButtonImage")
 	}
 	if c.MetadataUpdate != nil {
 		return internal.MarshalJSONWithExtraProperty(c.MetadataUpdate, "type", "metadata.update")
@@ -75403,6 +76041,7 @@ type ChangeOpVisitor interface {
 	VisitFormsReset(*ChangeOpFormsReset) error
 	VisitFormsCreate(*ChangeOpFormsCreate) error
 	VisitFormsCopy(*ChangeOpFormsCopy) error
+	VisitFormsRepeat(*ChangeOpFormsRepeat) error
 	VisitFormsUpdate(*ChangeOpFormsUpdate) error
 	VisitFormsDelete(*ChangeOpFormsDelete) error
 	VisitFormsAddWidget(*ChangeOpFormsAddWidget) error
@@ -75412,6 +76051,7 @@ type ChangeOpVisitor interface {
 	VisitFormsReorderWidgets(*ChangeOpFormsReorderWidgets) error
 	VisitFormsUpdateWidget(*ChangeOpFormsUpdateWidget) error
 	VisitFormsSetSignatureAppearance(*ChangeOpFormsSetSignatureAppearance) error
+	VisitFormsSetButtonImage(*ChangeOpFormsSetButtonImage) error
 	VisitMetadataUpdate(*ChangeOpMetadataUpdate) error
 	VisitMetadataUpdateCustom(*ChangeOpMetadataUpdateCustom) error
 	VisitOutlineCreate(*ChangeOpOutlineCreate) error
@@ -75463,6 +76103,9 @@ func (c *ChangeOp) Accept(visitor ChangeOpVisitor) error {
 	if c.FormsCopy != nil {
 		return visitor.VisitFormsCopy(c.FormsCopy)
 	}
+	if c.FormsRepeat != nil {
+		return visitor.VisitFormsRepeat(c.FormsRepeat)
+	}
 	if c.FormsUpdate != nil {
 		return visitor.VisitFormsUpdate(c.FormsUpdate)
 	}
@@ -75489,6 +76132,9 @@ func (c *ChangeOp) Accept(visitor ChangeOpVisitor) error {
 	}
 	if c.FormsSetSignatureAppearance != nil {
 		return visitor.VisitFormsSetSignatureAppearance(c.FormsSetSignatureAppearance)
+	}
+	if c.FormsSetButtonImage != nil {
+		return visitor.VisitFormsSetButtonImage(c.FormsSetButtonImage)
 	}
 	if c.MetadataUpdate != nil {
 		return visitor.VisitMetadataUpdate(c.MetadataUpdate)
@@ -75576,6 +76222,9 @@ func (c *ChangeOp) validate() error {
 	if c.FormsCopy != nil {
 		fields = append(fields, "forms.copy")
 	}
+	if c.FormsRepeat != nil {
+		fields = append(fields, "forms.repeat")
+	}
 	if c.FormsUpdate != nil {
 		fields = append(fields, "forms.update")
 	}
@@ -75602,6 +76251,9 @@ func (c *ChangeOp) validate() error {
 	}
 	if c.FormsSetSignatureAppearance != nil {
 		fields = append(fields, "forms.setSignatureAppearance")
+	}
+	if c.FormsSetButtonImage != nil {
+		fields = append(fields, "forms.setButtonImage")
 	}
 	if c.MetadataUpdate != nil {
 		fields = append(fields, "metadata.update")
@@ -77883,6 +78535,241 @@ func (c *ChangeOpFormsReorderWidgets) String() string {
 }
 
 var (
+	changeOpFormsRepeatFieldField         = big.NewInt(1 << 0)
+	changeOpFormsRepeatFieldPages         = big.NewInt(1 << 1)
+	changeOpFormsRepeatFieldAs            = big.NewInt(1 << 2)
+	changeOpFormsRepeatFieldObjectNumbers = big.NewInt(1 << 3)
+)
+
+type ChangeOpFormsRepeat struct {
+	Field         *FormFieldRef             `json:"field" url:"field"`
+	Pages         *ChangeOpFormsRepeatPages `json:"pages" url:"pages"`
+	As            *ChangeOpFormsRepeatAs    `json:"as,omitempty" url:"as,omitempty"`
+	ObjectNumbers []int                     `json:"objectNumbers,omitempty" url:"objectNumbers,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ChangeOpFormsRepeat) GetField() *FormFieldRef {
+	if c == nil {
+		return nil
+	}
+	return c.Field
+}
+
+func (c *ChangeOpFormsRepeat) GetPages() *ChangeOpFormsRepeatPages {
+	if c == nil {
+		return nil
+	}
+	return c.Pages
+}
+
+func (c *ChangeOpFormsRepeat) GetAs() *ChangeOpFormsRepeatAs {
+	if c == nil {
+		return nil
+	}
+	return c.As
+}
+
+func (c *ChangeOpFormsRepeat) GetObjectNumbers() []int {
+	if c == nil {
+		return nil
+	}
+	return c.ObjectNumbers
+}
+
+func (c *ChangeOpFormsRepeat) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ChangeOpFormsRepeat) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetField sets the Field field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ChangeOpFormsRepeat) SetField(field *FormFieldRef) {
+	c.Field = field
+	c.require(changeOpFormsRepeatFieldField)
+}
+
+// SetPages sets the Pages field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ChangeOpFormsRepeat) SetPages(pages *ChangeOpFormsRepeatPages) {
+	c.Pages = pages
+	c.require(changeOpFormsRepeatFieldPages)
+}
+
+// SetAs sets the As field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ChangeOpFormsRepeat) SetAs(as *ChangeOpFormsRepeatAs) {
+	c.As = as
+	c.require(changeOpFormsRepeatFieldAs)
+}
+
+// SetObjectNumbers sets the ObjectNumbers field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ChangeOpFormsRepeat) SetObjectNumbers(objectNumbers []int) {
+	c.ObjectNumbers = objectNumbers
+	c.require(changeOpFormsRepeatFieldObjectNumbers)
+}
+
+func (c *ChangeOpFormsRepeat) UnmarshalJSON(data []byte) error {
+	type unmarshaler ChangeOpFormsRepeat
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = ChangeOpFormsRepeat(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ChangeOpFormsRepeat) MarshalJSON() ([]byte, error) {
+	type embed ChangeOpFormsRepeat
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ChangeOpFormsRepeat) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+type ChangeOpFormsRepeatAs string
+
+const (
+	ChangeOpFormsRepeatAsBoxes  ChangeOpFormsRepeatAs = "boxes"
+	ChangeOpFormsRepeatAsFields ChangeOpFormsRepeatAs = "fields"
+)
+
+func NewChangeOpFormsRepeatAsFromString(s string) (ChangeOpFormsRepeatAs, error) {
+	switch s {
+	case "boxes":
+		return ChangeOpFormsRepeatAsBoxes, nil
+	case "fields":
+		return ChangeOpFormsRepeatAsFields, nil
+	}
+	var t ChangeOpFormsRepeatAs
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (c ChangeOpFormsRepeatAs) Ptr() *ChangeOpFormsRepeatAs {
+	return &c
+}
+
+type ChangeOpFormsRepeatPages struct {
+	ChangeOpFormsRepeatPagesZero ChangeOpFormsRepeatPagesZero
+	PageRefList                  []*PageRef
+
+	typ string
+}
+
+func (c *ChangeOpFormsRepeatPages) GetChangeOpFormsRepeatPagesZero() ChangeOpFormsRepeatPagesZero {
+	if c == nil {
+		return ""
+	}
+	return c.ChangeOpFormsRepeatPagesZero
+}
+
+func (c *ChangeOpFormsRepeatPages) GetPageRefList() []*PageRef {
+	if c == nil {
+		return nil
+	}
+	return c.PageRefList
+}
+
+func (c *ChangeOpFormsRepeatPages) UnmarshalJSON(data []byte) error {
+	var valueChangeOpFormsRepeatPagesZero ChangeOpFormsRepeatPagesZero
+	if err := json.Unmarshal(data, &valueChangeOpFormsRepeatPagesZero); err == nil {
+		c.typ = "ChangeOpFormsRepeatPagesZero"
+		c.ChangeOpFormsRepeatPagesZero = valueChangeOpFormsRepeatPagesZero
+		return nil
+	}
+	var valuePageRefList []*PageRef
+	if err := json.Unmarshal(data, &valuePageRefList); err == nil {
+		c.typ = "PageRefList"
+		c.PageRefList = valuePageRefList
+		return nil
+	}
+	return fmt.Errorf("%s cannot be deserialized as a %T", data, c)
+}
+
+func (c ChangeOpFormsRepeatPages) MarshalJSON() ([]byte, error) {
+	if c.typ == "ChangeOpFormsRepeatPagesZero" || c.ChangeOpFormsRepeatPagesZero != "" {
+		return json.Marshal(c.ChangeOpFormsRepeatPagesZero)
+	}
+	if c.typ == "PageRefList" || c.PageRefList != nil {
+		return json.Marshal(c.PageRefList)
+	}
+	return nil, fmt.Errorf("type %T does not include a non-empty union type", c)
+}
+
+type ChangeOpFormsRepeatPagesVisitor interface {
+	VisitChangeOpFormsRepeatPagesZero(ChangeOpFormsRepeatPagesZero) error
+	VisitPageRefList([]*PageRef) error
+}
+
+func (c *ChangeOpFormsRepeatPages) Accept(visitor ChangeOpFormsRepeatPagesVisitor) error {
+	if c.typ == "ChangeOpFormsRepeatPagesZero" || c.ChangeOpFormsRepeatPagesZero != "" {
+		return visitor.VisitChangeOpFormsRepeatPagesZero(c.ChangeOpFormsRepeatPagesZero)
+	}
+	if c.typ == "PageRefList" || c.PageRefList != nil {
+		return visitor.VisitPageRefList(c.PageRefList)
+	}
+	return fmt.Errorf("type %T does not include a non-empty union type", c)
+}
+
+type ChangeOpFormsRepeatPagesZero string
+
+const (
+	ChangeOpFormsRepeatPagesZeroAll ChangeOpFormsRepeatPagesZero = "all"
+)
+
+func NewChangeOpFormsRepeatPagesZeroFromString(s string) (ChangeOpFormsRepeatPagesZero, error) {
+	switch s {
+	case "all":
+		return ChangeOpFormsRepeatPagesZeroAll, nil
+	}
+	var t ChangeOpFormsRepeatPagesZero
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (c ChangeOpFormsRepeatPagesZero) Ptr() *ChangeOpFormsRepeatPagesZero {
+	return &c
+}
+
+var (
 	changeOpFormsResetFieldFields = big.NewInt(1 << 0)
 )
 
@@ -78052,6 +78939,190 @@ func (c *ChangeOpFormsSetAppearanceText) MarshalJSON() ([]byte, error) {
 }
 
 func (c *ChangeOpFormsSetAppearanceText) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	changeOpFormsSetButtonImageFieldField     = big.NewInt(1 << 0)
+	changeOpFormsSetButtonImageFieldResources = big.NewInt(1 << 1)
+)
+
+type ChangeOpFormsSetButtonImage struct {
+	Field     *FormFieldRef                         `json:"field" url:"field"`
+	Resources *ChangeOpFormsSetButtonImageResources `json:"resources" url:"resources"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ChangeOpFormsSetButtonImage) GetField() *FormFieldRef {
+	if c == nil {
+		return nil
+	}
+	return c.Field
+}
+
+func (c *ChangeOpFormsSetButtonImage) GetResources() *ChangeOpFormsSetButtonImageResources {
+	if c == nil {
+		return nil
+	}
+	return c.Resources
+}
+
+func (c *ChangeOpFormsSetButtonImage) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ChangeOpFormsSetButtonImage) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetField sets the Field field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ChangeOpFormsSetButtonImage) SetField(field *FormFieldRef) {
+	c.Field = field
+	c.require(changeOpFormsSetButtonImageFieldField)
+}
+
+// SetResources sets the Resources field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ChangeOpFormsSetButtonImage) SetResources(resources *ChangeOpFormsSetButtonImageResources) {
+	c.Resources = resources
+	c.require(changeOpFormsSetButtonImageFieldResources)
+}
+
+func (c *ChangeOpFormsSetButtonImage) UnmarshalJSON(data []byte) error {
+	type unmarshaler ChangeOpFormsSetButtonImage
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = ChangeOpFormsSetButtonImage(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ChangeOpFormsSetButtonImage) MarshalJSON() ([]byte, error) {
+	type embed ChangeOpFormsSetButtonImage
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ChangeOpFormsSetButtonImage) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	changeOpFormsSetButtonImageResourcesFieldImage = big.NewInt(1 << 0)
+)
+
+type ChangeOpFormsSetButtonImageResources struct {
+	Image *string `json:"image,omitempty" url:"image,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ChangeOpFormsSetButtonImageResources) GetImage() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Image
+}
+
+func (c *ChangeOpFormsSetButtonImageResources) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ChangeOpFormsSetButtonImageResources) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetImage sets the Image field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ChangeOpFormsSetButtonImageResources) SetImage(image *string) {
+	c.Image = image
+	c.require(changeOpFormsSetButtonImageResourcesFieldImage)
+}
+
+func (c *ChangeOpFormsSetButtonImageResources) UnmarshalJSON(data []byte) error {
+	type unmarshaler ChangeOpFormsSetButtonImageResources
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = ChangeOpFormsSetButtonImageResources(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ChangeOpFormsSetButtonImageResources) MarshalJSON() ([]byte, error) {
+	type embed ChangeOpFormsSetButtonImageResources
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ChangeOpFormsSetButtonImageResources) String() string {
 	if c == nil {
 		return "<nil>"
 	}
@@ -86027,9 +87098,11 @@ var (
 	formFieldDraftCheckboxFieldAlternateName = big.NewInt(1 << 4)
 	formFieldDraftCheckboxFieldMappingName   = big.NewInt(1 << 5)
 	formFieldDraftCheckboxFieldGroupID       = big.NewInt(1 << 6)
-	formFieldDraftCheckboxFieldPurpose       = big.NewInt(1 << 7)
-	formFieldDraftCheckboxFieldActions       = big.NewInt(1 << 8)
-	formFieldDraftCheckboxFieldWidgets       = big.NewInt(1 << 9)
+	formFieldDraftCheckboxFieldAssignment    = big.NewInt(1 << 7)
+	formFieldDraftCheckboxFieldPurpose       = big.NewInt(1 << 8)
+	formFieldDraftCheckboxFieldPlaceholder   = big.NewInt(1 << 9)
+	formFieldDraftCheckboxFieldActions       = big.NewInt(1 << 10)
+	formFieldDraftCheckboxFieldWidgets       = big.NewInt(1 << 11)
 )
 
 type FormFieldDraftCheckbox struct {
@@ -86040,7 +87113,9 @@ type FormFieldDraftCheckbox struct {
 	AlternateName *string            `json:"alternateName,omitempty" url:"alternateName,omitempty"`
 	MappingName   *string            `json:"mappingName,omitempty" url:"mappingName,omitempty"`
 	GroupID       *string            `json:"groupId,omitempty" url:"groupId,omitempty"`
+	Assignment    *FieldAssignment   `json:"assignment,omitempty" url:"assignment,omitempty"`
 	Purpose       *string            `json:"purpose,omitempty" url:"purpose,omitempty"`
+	Placeholder   *string            `json:"placeholder,omitempty" url:"placeholder,omitempty"`
 	Actions       *FieldActionsPatch `json:"actions,omitempty" url:"actions,omitempty"`
 	Widgets       []*WidgetPlacement `json:"widgets,omitempty" url:"widgets,omitempty"`
 
@@ -86100,11 +87175,25 @@ func (f *FormFieldDraftCheckbox) GetGroupID() *string {
 	return f.GroupID
 }
 
+func (f *FormFieldDraftCheckbox) GetAssignment() *FieldAssignment {
+	if f == nil {
+		return nil
+	}
+	return f.Assignment
+}
+
 func (f *FormFieldDraftCheckbox) GetPurpose() *string {
 	if f == nil {
 		return nil
 	}
 	return f.Purpose
+}
+
+func (f *FormFieldDraftCheckbox) GetPlaceholder() *string {
+	if f == nil {
+		return nil
+	}
+	return f.Placeholder
 }
 
 func (f *FormFieldDraftCheckbox) GetActions() *FieldActionsPatch {
@@ -86184,11 +87273,25 @@ func (f *FormFieldDraftCheckbox) SetGroupID(groupID *string) {
 	f.require(formFieldDraftCheckboxFieldGroupID)
 }
 
+// SetAssignment sets the Assignment field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FormFieldDraftCheckbox) SetAssignment(assignment *FieldAssignment) {
+	f.Assignment = assignment
+	f.require(formFieldDraftCheckboxFieldAssignment)
+}
+
 // SetPurpose sets the Purpose field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (f *FormFieldDraftCheckbox) SetPurpose(purpose *string) {
 	f.Purpose = purpose
 	f.require(formFieldDraftCheckboxFieldPurpose)
+}
+
+// SetPlaceholder sets the Placeholder field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FormFieldDraftCheckbox) SetPlaceholder(placeholder *string) {
+	f.Placeholder = placeholder
+	f.require(formFieldDraftCheckboxFieldPlaceholder)
 }
 
 // SetActions sets the Actions field and marks it as non-optional;
@@ -86255,13 +87358,15 @@ var (
 	formFieldDraftComboboxFieldAlternateName = big.NewInt(1 << 4)
 	formFieldDraftComboboxFieldMappingName   = big.NewInt(1 << 5)
 	formFieldDraftComboboxFieldGroupID       = big.NewInt(1 << 6)
-	formFieldDraftComboboxFieldPurpose       = big.NewInt(1 << 7)
-	formFieldDraftComboboxFieldActions       = big.NewInt(1 << 8)
-	formFieldDraftComboboxFieldWidgets       = big.NewInt(1 << 9)
-	formFieldDraftComboboxFieldEdit          = big.NewInt(1 << 10)
-	formFieldDraftComboboxFieldOptions       = big.NewInt(1 << 11)
-	formFieldDraftComboboxFieldDefaultValue  = big.NewInt(1 << 12)
-	formFieldDraftComboboxFieldFormat        = big.NewInt(1 << 13)
+	formFieldDraftComboboxFieldAssignment    = big.NewInt(1 << 7)
+	formFieldDraftComboboxFieldPurpose       = big.NewInt(1 << 8)
+	formFieldDraftComboboxFieldPlaceholder   = big.NewInt(1 << 9)
+	formFieldDraftComboboxFieldActions       = big.NewInt(1 << 10)
+	formFieldDraftComboboxFieldWidgets       = big.NewInt(1 << 11)
+	formFieldDraftComboboxFieldEdit          = big.NewInt(1 << 12)
+	formFieldDraftComboboxFieldOptions       = big.NewInt(1 << 13)
+	formFieldDraftComboboxFieldDefaultValue  = big.NewInt(1 << 14)
+	formFieldDraftComboboxFieldFormat        = big.NewInt(1 << 15)
 )
 
 type FormFieldDraftCombobox struct {
@@ -86272,7 +87377,9 @@ type FormFieldDraftCombobox struct {
 	AlternateName *string                              `json:"alternateName,omitempty" url:"alternateName,omitempty"`
 	MappingName   *string                              `json:"mappingName,omitempty" url:"mappingName,omitempty"`
 	GroupID       *string                              `json:"groupId,omitempty" url:"groupId,omitempty"`
+	Assignment    *FieldAssignment                     `json:"assignment,omitempty" url:"assignment,omitempty"`
 	Purpose       *string                              `json:"purpose,omitempty" url:"purpose,omitempty"`
+	Placeholder   *string                              `json:"placeholder,omitempty" url:"placeholder,omitempty"`
 	Actions       *FieldActionsPatch                   `json:"actions,omitempty" url:"actions,omitempty"`
 	Widgets       []*WidgetPlacement                   `json:"widgets,omitempty" url:"widgets,omitempty"`
 	Edit          *bool                                `json:"edit,omitempty" url:"edit,omitempty"`
@@ -86336,11 +87443,25 @@ func (f *FormFieldDraftCombobox) GetGroupID() *string {
 	return f.GroupID
 }
 
+func (f *FormFieldDraftCombobox) GetAssignment() *FieldAssignment {
+	if f == nil {
+		return nil
+	}
+	return f.Assignment
+}
+
 func (f *FormFieldDraftCombobox) GetPurpose() *string {
 	if f == nil {
 		return nil
 	}
 	return f.Purpose
+}
+
+func (f *FormFieldDraftCombobox) GetPlaceholder() *string {
+	if f == nil {
+		return nil
+	}
+	return f.Placeholder
 }
 
 func (f *FormFieldDraftCombobox) GetActions() *FieldActionsPatch {
@@ -86448,11 +87569,25 @@ func (f *FormFieldDraftCombobox) SetGroupID(groupID *string) {
 	f.require(formFieldDraftComboboxFieldGroupID)
 }
 
+// SetAssignment sets the Assignment field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FormFieldDraftCombobox) SetAssignment(assignment *FieldAssignment) {
+	f.Assignment = assignment
+	f.require(formFieldDraftComboboxFieldAssignment)
+}
+
 // SetPurpose sets the Purpose field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (f *FormFieldDraftCombobox) SetPurpose(purpose *string) {
 	f.Purpose = purpose
 	f.require(formFieldDraftComboboxFieldPurpose)
+}
+
+// SetPlaceholder sets the Placeholder field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FormFieldDraftCombobox) SetPlaceholder(placeholder *string) {
+	f.Placeholder = placeholder
+	f.require(formFieldDraftComboboxFieldPlaceholder)
 }
 
 // SetActions sets the Actions field and marks it as non-optional;
@@ -86647,12 +87782,14 @@ var (
 	formFieldDraftListboxFieldAlternateName = big.NewInt(1 << 4)
 	formFieldDraftListboxFieldMappingName   = big.NewInt(1 << 5)
 	formFieldDraftListboxFieldGroupID       = big.NewInt(1 << 6)
-	formFieldDraftListboxFieldPurpose       = big.NewInt(1 << 7)
-	formFieldDraftListboxFieldActions       = big.NewInt(1 << 8)
-	formFieldDraftListboxFieldWidgets       = big.NewInt(1 << 9)
-	formFieldDraftListboxFieldMultiSelect   = big.NewInt(1 << 10)
-	formFieldDraftListboxFieldOptions       = big.NewInt(1 << 11)
-	formFieldDraftListboxFieldDefaultValue  = big.NewInt(1 << 12)
+	formFieldDraftListboxFieldAssignment    = big.NewInt(1 << 7)
+	formFieldDraftListboxFieldPurpose       = big.NewInt(1 << 8)
+	formFieldDraftListboxFieldPlaceholder   = big.NewInt(1 << 9)
+	formFieldDraftListboxFieldActions       = big.NewInt(1 << 10)
+	formFieldDraftListboxFieldWidgets       = big.NewInt(1 << 11)
+	formFieldDraftListboxFieldMultiSelect   = big.NewInt(1 << 12)
+	formFieldDraftListboxFieldOptions       = big.NewInt(1 << 13)
+	formFieldDraftListboxFieldDefaultValue  = big.NewInt(1 << 14)
 )
 
 type FormFieldDraftListbox struct {
@@ -86663,7 +87800,9 @@ type FormFieldDraftListbox struct {
 	AlternateName *string                             `json:"alternateName,omitempty" url:"alternateName,omitempty"`
 	MappingName   *string                             `json:"mappingName,omitempty" url:"mappingName,omitempty"`
 	GroupID       *string                             `json:"groupId,omitempty" url:"groupId,omitempty"`
+	Assignment    *FieldAssignment                    `json:"assignment,omitempty" url:"assignment,omitempty"`
 	Purpose       *string                             `json:"purpose,omitempty" url:"purpose,omitempty"`
+	Placeholder   *string                             `json:"placeholder,omitempty" url:"placeholder,omitempty"`
 	Actions       *FieldActionsPatch                  `json:"actions,omitempty" url:"actions,omitempty"`
 	Widgets       []*WidgetPlacement                  `json:"widgets,omitempty" url:"widgets,omitempty"`
 	MultiSelect   *bool                               `json:"multiSelect,omitempty" url:"multiSelect,omitempty"`
@@ -86726,11 +87865,25 @@ func (f *FormFieldDraftListbox) GetGroupID() *string {
 	return f.GroupID
 }
 
+func (f *FormFieldDraftListbox) GetAssignment() *FieldAssignment {
+	if f == nil {
+		return nil
+	}
+	return f.Assignment
+}
+
 func (f *FormFieldDraftListbox) GetPurpose() *string {
 	if f == nil {
 		return nil
 	}
 	return f.Purpose
+}
+
+func (f *FormFieldDraftListbox) GetPlaceholder() *string {
+	if f == nil {
+		return nil
+	}
+	return f.Placeholder
 }
 
 func (f *FormFieldDraftListbox) GetActions() *FieldActionsPatch {
@@ -86831,11 +87984,25 @@ func (f *FormFieldDraftListbox) SetGroupID(groupID *string) {
 	f.require(formFieldDraftListboxFieldGroupID)
 }
 
+// SetAssignment sets the Assignment field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FormFieldDraftListbox) SetAssignment(assignment *FieldAssignment) {
+	f.Assignment = assignment
+	f.require(formFieldDraftListboxFieldAssignment)
+}
+
 // SetPurpose sets the Purpose field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (f *FormFieldDraftListbox) SetPurpose(purpose *string) {
 	f.Purpose = purpose
 	f.require(formFieldDraftListboxFieldPurpose)
+}
+
+// SetPlaceholder sets the Placeholder field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FormFieldDraftListbox) SetPlaceholder(placeholder *string) {
+	f.Placeholder = placeholder
+	f.require(formFieldDraftListboxFieldPlaceholder)
 }
 
 // SetActions sets the Actions field and marks it as non-optional;
@@ -87023,9 +88190,12 @@ var (
 	formFieldDraftPushbuttonFieldAlternateName = big.NewInt(1 << 4)
 	formFieldDraftPushbuttonFieldMappingName   = big.NewInt(1 << 5)
 	formFieldDraftPushbuttonFieldGroupID       = big.NewInt(1 << 6)
-	formFieldDraftPushbuttonFieldPurpose       = big.NewInt(1 << 7)
-	formFieldDraftPushbuttonFieldActions       = big.NewInt(1 << 8)
-	formFieldDraftPushbuttonFieldWidgets       = big.NewInt(1 << 9)
+	formFieldDraftPushbuttonFieldAssignment    = big.NewInt(1 << 7)
+	formFieldDraftPushbuttonFieldPurpose       = big.NewInt(1 << 8)
+	formFieldDraftPushbuttonFieldPlaceholder   = big.NewInt(1 << 9)
+	formFieldDraftPushbuttonFieldActions       = big.NewInt(1 << 10)
+	formFieldDraftPushbuttonFieldWidgets       = big.NewInt(1 << 11)
+	formFieldDraftPushbuttonFieldTakesImage    = big.NewInt(1 << 12)
 )
 
 type FormFieldDraftPushbutton struct {
@@ -87036,9 +88206,13 @@ type FormFieldDraftPushbutton struct {
 	AlternateName *string            `json:"alternateName,omitempty" url:"alternateName,omitempty"`
 	MappingName   *string            `json:"mappingName,omitempty" url:"mappingName,omitempty"`
 	GroupID       *string            `json:"groupId,omitempty" url:"groupId,omitempty"`
+	Assignment    *FieldAssignment   `json:"assignment,omitempty" url:"assignment,omitempty"`
 	Purpose       *string            `json:"purpose,omitempty" url:"purpose,omitempty"`
+	Placeholder   *string            `json:"placeholder,omitempty" url:"placeholder,omitempty"`
 	Actions       *FieldActionsPatch `json:"actions,omitempty" url:"actions,omitempty"`
 	Widgets       []*WidgetPlacement `json:"widgets,omitempty" url:"widgets,omitempty"`
+	// Make the push button an image field: the engine writes Acrobat's import-icon script as each widget's activation action. It needs a widget, and can't go beside a widget's `actions.activate` or `actions.mouseUp`.
+	TakesImage *bool `json:"takesImage,omitempty" url:"takesImage,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -87096,11 +88270,25 @@ func (f *FormFieldDraftPushbutton) GetGroupID() *string {
 	return f.GroupID
 }
 
+func (f *FormFieldDraftPushbutton) GetAssignment() *FieldAssignment {
+	if f == nil {
+		return nil
+	}
+	return f.Assignment
+}
+
 func (f *FormFieldDraftPushbutton) GetPurpose() *string {
 	if f == nil {
 		return nil
 	}
 	return f.Purpose
+}
+
+func (f *FormFieldDraftPushbutton) GetPlaceholder() *string {
+	if f == nil {
+		return nil
+	}
+	return f.Placeholder
 }
 
 func (f *FormFieldDraftPushbutton) GetActions() *FieldActionsPatch {
@@ -87115,6 +88303,13 @@ func (f *FormFieldDraftPushbutton) GetWidgets() []*WidgetPlacement {
 		return nil
 	}
 	return f.Widgets
+}
+
+func (f *FormFieldDraftPushbutton) GetTakesImage() *bool {
+	if f == nil {
+		return nil
+	}
+	return f.TakesImage
 }
 
 func (f *FormFieldDraftPushbutton) GetExtraProperties() map[string]interface{} {
@@ -87180,11 +88375,25 @@ func (f *FormFieldDraftPushbutton) SetGroupID(groupID *string) {
 	f.require(formFieldDraftPushbuttonFieldGroupID)
 }
 
+// SetAssignment sets the Assignment field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FormFieldDraftPushbutton) SetAssignment(assignment *FieldAssignment) {
+	f.Assignment = assignment
+	f.require(formFieldDraftPushbuttonFieldAssignment)
+}
+
 // SetPurpose sets the Purpose field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (f *FormFieldDraftPushbutton) SetPurpose(purpose *string) {
 	f.Purpose = purpose
 	f.require(formFieldDraftPushbuttonFieldPurpose)
+}
+
+// SetPlaceholder sets the Placeholder field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FormFieldDraftPushbutton) SetPlaceholder(placeholder *string) {
+	f.Placeholder = placeholder
+	f.require(formFieldDraftPushbuttonFieldPlaceholder)
 }
 
 // SetActions sets the Actions field and marks it as non-optional;
@@ -87199,6 +88408,13 @@ func (f *FormFieldDraftPushbutton) SetActions(actions *FieldActionsPatch) {
 func (f *FormFieldDraftPushbutton) SetWidgets(widgets []*WidgetPlacement) {
 	f.Widgets = widgets
 	f.require(formFieldDraftPushbuttonFieldWidgets)
+}
+
+// SetTakesImage sets the TakesImage field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FormFieldDraftPushbutton) SetTakesImage(takesImage *bool) {
+	f.TakesImage = takesImage
+	f.require(formFieldDraftPushbuttonFieldTakesImage)
 }
 
 func (f *FormFieldDraftPushbutton) UnmarshalJSON(data []byte) error {
@@ -87251,11 +88467,13 @@ var (
 	formFieldDraftRadioFieldAlternateName  = big.NewInt(1 << 4)
 	formFieldDraftRadioFieldMappingName    = big.NewInt(1 << 5)
 	formFieldDraftRadioFieldGroupID        = big.NewInt(1 << 6)
-	formFieldDraftRadioFieldPurpose        = big.NewInt(1 << 7)
-	formFieldDraftRadioFieldActions        = big.NewInt(1 << 8)
-	formFieldDraftRadioFieldWidgets        = big.NewInt(1 << 9)
-	formFieldDraftRadioFieldRadiosInUnison = big.NewInt(1 << 10)
-	formFieldDraftRadioFieldNoToggleToOff  = big.NewInt(1 << 11)
+	formFieldDraftRadioFieldAssignment     = big.NewInt(1 << 7)
+	formFieldDraftRadioFieldPurpose        = big.NewInt(1 << 8)
+	formFieldDraftRadioFieldPlaceholder    = big.NewInt(1 << 9)
+	formFieldDraftRadioFieldActions        = big.NewInt(1 << 10)
+	formFieldDraftRadioFieldWidgets        = big.NewInt(1 << 11)
+	formFieldDraftRadioFieldRadiosInUnison = big.NewInt(1 << 12)
+	formFieldDraftRadioFieldNoToggleToOff  = big.NewInt(1 << 13)
 )
 
 type FormFieldDraftRadio struct {
@@ -87266,7 +88484,9 @@ type FormFieldDraftRadio struct {
 	AlternateName  *string            `json:"alternateName,omitempty" url:"alternateName,omitempty"`
 	MappingName    *string            `json:"mappingName,omitempty" url:"mappingName,omitempty"`
 	GroupID        *string            `json:"groupId,omitempty" url:"groupId,omitempty"`
+	Assignment     *FieldAssignment   `json:"assignment,omitempty" url:"assignment,omitempty"`
 	Purpose        *string            `json:"purpose,omitempty" url:"purpose,omitempty"`
+	Placeholder    *string            `json:"placeholder,omitempty" url:"placeholder,omitempty"`
 	Actions        *FieldActionsPatch `json:"actions,omitempty" url:"actions,omitempty"`
 	Widgets        []*WidgetPlacement `json:"widgets,omitempty" url:"widgets,omitempty"`
 	RadiosInUnison *bool              `json:"radiosInUnison,omitempty" url:"radiosInUnison,omitempty"`
@@ -87328,11 +88548,25 @@ func (f *FormFieldDraftRadio) GetGroupID() *string {
 	return f.GroupID
 }
 
+func (f *FormFieldDraftRadio) GetAssignment() *FieldAssignment {
+	if f == nil {
+		return nil
+	}
+	return f.Assignment
+}
+
 func (f *FormFieldDraftRadio) GetPurpose() *string {
 	if f == nil {
 		return nil
 	}
 	return f.Purpose
+}
+
+func (f *FormFieldDraftRadio) GetPlaceholder() *string {
+	if f == nil {
+		return nil
+	}
+	return f.Placeholder
 }
 
 func (f *FormFieldDraftRadio) GetActions() *FieldActionsPatch {
@@ -87426,11 +88660,25 @@ func (f *FormFieldDraftRadio) SetGroupID(groupID *string) {
 	f.require(formFieldDraftRadioFieldGroupID)
 }
 
+// SetAssignment sets the Assignment field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FormFieldDraftRadio) SetAssignment(assignment *FieldAssignment) {
+	f.Assignment = assignment
+	f.require(formFieldDraftRadioFieldAssignment)
+}
+
 // SetPurpose sets the Purpose field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (f *FormFieldDraftRadio) SetPurpose(purpose *string) {
 	f.Purpose = purpose
 	f.require(formFieldDraftRadioFieldPurpose)
+}
+
+// SetPlaceholder sets the Placeholder field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FormFieldDraftRadio) SetPlaceholder(placeholder *string) {
+	f.Placeholder = placeholder
+	f.require(formFieldDraftRadioFieldPlaceholder)
 }
 
 // SetActions sets the Actions field and marks it as non-optional;
@@ -87511,9 +88759,11 @@ var (
 	formFieldDraftSignatureFieldAlternateName = big.NewInt(1 << 4)
 	formFieldDraftSignatureFieldMappingName   = big.NewInt(1 << 5)
 	formFieldDraftSignatureFieldGroupID       = big.NewInt(1 << 6)
-	formFieldDraftSignatureFieldPurpose       = big.NewInt(1 << 7)
-	formFieldDraftSignatureFieldActions       = big.NewInt(1 << 8)
-	formFieldDraftSignatureFieldWidgets       = big.NewInt(1 << 9)
+	formFieldDraftSignatureFieldAssignment    = big.NewInt(1 << 7)
+	formFieldDraftSignatureFieldPurpose       = big.NewInt(1 << 8)
+	formFieldDraftSignatureFieldPlaceholder   = big.NewInt(1 << 9)
+	formFieldDraftSignatureFieldActions       = big.NewInt(1 << 10)
+	formFieldDraftSignatureFieldWidgets       = big.NewInt(1 << 11)
 )
 
 type FormFieldDraftSignature struct {
@@ -87524,7 +88774,9 @@ type FormFieldDraftSignature struct {
 	AlternateName *string            `json:"alternateName,omitempty" url:"alternateName,omitempty"`
 	MappingName   *string            `json:"mappingName,omitempty" url:"mappingName,omitempty"`
 	GroupID       *string            `json:"groupId,omitempty" url:"groupId,omitempty"`
+	Assignment    *FieldAssignment   `json:"assignment,omitempty" url:"assignment,omitempty"`
 	Purpose       *string            `json:"purpose,omitempty" url:"purpose,omitempty"`
+	Placeholder   *string            `json:"placeholder,omitempty" url:"placeholder,omitempty"`
 	Actions       *FieldActionsPatch `json:"actions,omitempty" url:"actions,omitempty"`
 	Widgets       []*WidgetPlacement `json:"widgets,omitempty" url:"widgets,omitempty"`
 
@@ -87584,11 +88836,25 @@ func (f *FormFieldDraftSignature) GetGroupID() *string {
 	return f.GroupID
 }
 
+func (f *FormFieldDraftSignature) GetAssignment() *FieldAssignment {
+	if f == nil {
+		return nil
+	}
+	return f.Assignment
+}
+
 func (f *FormFieldDraftSignature) GetPurpose() *string {
 	if f == nil {
 		return nil
 	}
 	return f.Purpose
+}
+
+func (f *FormFieldDraftSignature) GetPlaceholder() *string {
+	if f == nil {
+		return nil
+	}
+	return f.Placeholder
 }
 
 func (f *FormFieldDraftSignature) GetActions() *FieldActionsPatch {
@@ -87668,11 +88934,25 @@ func (f *FormFieldDraftSignature) SetGroupID(groupID *string) {
 	f.require(formFieldDraftSignatureFieldGroupID)
 }
 
+// SetAssignment sets the Assignment field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FormFieldDraftSignature) SetAssignment(assignment *FieldAssignment) {
+	f.Assignment = assignment
+	f.require(formFieldDraftSignatureFieldAssignment)
+}
+
 // SetPurpose sets the Purpose field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (f *FormFieldDraftSignature) SetPurpose(purpose *string) {
 	f.Purpose = purpose
 	f.require(formFieldDraftSignatureFieldPurpose)
+}
+
+// SetPlaceholder sets the Placeholder field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FormFieldDraftSignature) SetPlaceholder(placeholder *string) {
+	f.Placeholder = placeholder
+	f.require(formFieldDraftSignatureFieldPlaceholder)
 }
 
 // SetActions sets the Actions field and marks it as non-optional;
@@ -87739,15 +89019,17 @@ var (
 	formFieldDraftTextFieldAlternateName = big.NewInt(1 << 4)
 	formFieldDraftTextFieldMappingName   = big.NewInt(1 << 5)
 	formFieldDraftTextFieldGroupID       = big.NewInt(1 << 6)
-	formFieldDraftTextFieldPurpose       = big.NewInt(1 << 7)
-	formFieldDraftTextFieldActions       = big.NewInt(1 << 8)
-	formFieldDraftTextFieldWidgets       = big.NewInt(1 << 9)
-	formFieldDraftTextFieldDefaultValue  = big.NewInt(1 << 10)
-	formFieldDraftTextFieldMaxLength     = big.NewInt(1 << 11)
-	formFieldDraftTextFieldMultiline     = big.NewInt(1 << 12)
-	formFieldDraftTextFieldPassword      = big.NewInt(1 << 13)
-	formFieldDraftTextFieldComb          = big.NewInt(1 << 14)
-	formFieldDraftTextFieldFormat        = big.NewInt(1 << 15)
+	formFieldDraftTextFieldAssignment    = big.NewInt(1 << 7)
+	formFieldDraftTextFieldPurpose       = big.NewInt(1 << 8)
+	formFieldDraftTextFieldPlaceholder   = big.NewInt(1 << 9)
+	formFieldDraftTextFieldActions       = big.NewInt(1 << 10)
+	formFieldDraftTextFieldWidgets       = big.NewInt(1 << 11)
+	formFieldDraftTextFieldDefaultValue  = big.NewInt(1 << 12)
+	formFieldDraftTextFieldMaxLength     = big.NewInt(1 << 13)
+	formFieldDraftTextFieldMultiline     = big.NewInt(1 << 14)
+	formFieldDraftTextFieldPassword      = big.NewInt(1 << 15)
+	formFieldDraftTextFieldComb          = big.NewInt(1 << 16)
+	formFieldDraftTextFieldFormat        = big.NewInt(1 << 17)
 )
 
 type FormFieldDraftText struct {
@@ -87758,7 +89040,9 @@ type FormFieldDraftText struct {
 	AlternateName *string                  `json:"alternateName,omitempty" url:"alternateName,omitempty"`
 	MappingName   *string                  `json:"mappingName,omitempty" url:"mappingName,omitempty"`
 	GroupID       *string                  `json:"groupId,omitempty" url:"groupId,omitempty"`
+	Assignment    *FieldAssignment         `json:"assignment,omitempty" url:"assignment,omitempty"`
 	Purpose       *string                  `json:"purpose,omitempty" url:"purpose,omitempty"`
+	Placeholder   *string                  `json:"placeholder,omitempty" url:"placeholder,omitempty"`
 	Actions       *FieldActionsPatch       `json:"actions,omitempty" url:"actions,omitempty"`
 	Widgets       []*WidgetPlacement       `json:"widgets,omitempty" url:"widgets,omitempty"`
 	DefaultValue  *string                  `json:"defaultValue,omitempty" url:"defaultValue,omitempty"`
@@ -87824,11 +89108,25 @@ func (f *FormFieldDraftText) GetGroupID() *string {
 	return f.GroupID
 }
 
+func (f *FormFieldDraftText) GetAssignment() *FieldAssignment {
+	if f == nil {
+		return nil
+	}
+	return f.Assignment
+}
+
 func (f *FormFieldDraftText) GetPurpose() *string {
 	if f == nil {
 		return nil
 	}
 	return f.Purpose
+}
+
+func (f *FormFieldDraftText) GetPlaceholder() *string {
+	if f == nil {
+		return nil
+	}
+	return f.Placeholder
 }
 
 func (f *FormFieldDraftText) GetActions() *FieldActionsPatch {
@@ -87950,11 +89248,25 @@ func (f *FormFieldDraftText) SetGroupID(groupID *string) {
 	f.require(formFieldDraftTextFieldGroupID)
 }
 
+// SetAssignment sets the Assignment field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FormFieldDraftText) SetAssignment(assignment *FieldAssignment) {
+	f.Assignment = assignment
+	f.require(formFieldDraftTextFieldAssignment)
+}
+
 // SetPurpose sets the Purpose field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (f *FormFieldDraftText) SetPurpose(purpose *string) {
 	f.Purpose = purpose
 	f.require(formFieldDraftTextFieldPurpose)
+}
+
+// SetPlaceholder sets the Placeholder field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FormFieldDraftText) SetPlaceholder(placeholder *string) {
+	f.Placeholder = placeholder
+	f.require(formFieldDraftTextFieldPlaceholder)
 }
 
 // SetActions sets the Actions field and marks it as non-optional;
@@ -88357,20 +89669,23 @@ var (
 	formFieldPatchFieldAlternateName  = big.NewInt(1 << 4)
 	formFieldPatchFieldMappingName    = big.NewInt(1 << 5)
 	formFieldPatchFieldGroupID        = big.NewInt(1 << 6)
-	formFieldPatchFieldPurpose        = big.NewInt(1 << 7)
-	formFieldPatchFieldActions        = big.NewInt(1 << 8)
-	formFieldPatchFieldKind           = big.NewInt(1 << 9)
-	formFieldPatchFieldDefaultValue   = big.NewInt(1 << 10)
-	formFieldPatchFieldMaxLength      = big.NewInt(1 << 11)
-	formFieldPatchFieldMultiline      = big.NewInt(1 << 12)
-	formFieldPatchFieldPassword       = big.NewInt(1 << 13)
-	formFieldPatchFieldComb           = big.NewInt(1 << 14)
-	formFieldPatchFieldRadiosInUnison = big.NewInt(1 << 15)
-	formFieldPatchFieldNoToggleToOff  = big.NewInt(1 << 16)
-	formFieldPatchFieldEdit           = big.NewInt(1 << 17)
-	formFieldPatchFieldMultiSelect    = big.NewInt(1 << 18)
-	formFieldPatchFieldOptions        = big.NewInt(1 << 19)
-	formFieldPatchFieldFormat         = big.NewInt(1 << 20)
+	formFieldPatchFieldAssignment     = big.NewInt(1 << 7)
+	formFieldPatchFieldPurpose        = big.NewInt(1 << 8)
+	formFieldPatchFieldPlaceholder    = big.NewInt(1 << 9)
+	formFieldPatchFieldActions        = big.NewInt(1 << 10)
+	formFieldPatchFieldKind           = big.NewInt(1 << 11)
+	formFieldPatchFieldDefaultValue   = big.NewInt(1 << 12)
+	formFieldPatchFieldMaxLength      = big.NewInt(1 << 13)
+	formFieldPatchFieldMultiline      = big.NewInt(1 << 14)
+	formFieldPatchFieldPassword       = big.NewInt(1 << 15)
+	formFieldPatchFieldComb           = big.NewInt(1 << 16)
+	formFieldPatchFieldRadiosInUnison = big.NewInt(1 << 17)
+	formFieldPatchFieldNoToggleToOff  = big.NewInt(1 << 18)
+	formFieldPatchFieldEdit           = big.NewInt(1 << 19)
+	formFieldPatchFieldMultiSelect    = big.NewInt(1 << 20)
+	formFieldPatchFieldOptions        = big.NewInt(1 << 21)
+	formFieldPatchFieldFormat         = big.NewInt(1 << 22)
+	formFieldPatchFieldTakesImage     = big.NewInt(1 << 23)
 )
 
 type FormFieldPatch struct {
@@ -88381,7 +89696,9 @@ type FormFieldPatch struct {
 	AlternateName  *string                      `json:"alternateName,omitempty" url:"alternateName,omitempty"`
 	MappingName    *string                      `json:"mappingName,omitempty" url:"mappingName,omitempty"`
 	GroupID        *string                      `json:"groupId,omitempty" url:"groupId,omitempty"`
+	Assignment     *FieldAssignment             `json:"assignment,omitempty" url:"assignment,omitempty"`
 	Purpose        *string                      `json:"purpose,omitempty" url:"purpose,omitempty"`
+	Placeholder    *string                      `json:"placeholder,omitempty" url:"placeholder,omitempty"`
 	Actions        *FieldActionsPatch           `json:"actions,omitempty" url:"actions,omitempty"`
 	Kind           *FormFieldPatchKind          `json:"kind,omitempty" url:"kind,omitempty"`
 	DefaultValue   *FormFieldPatchDefaultValue  `json:"defaultValue,omitempty" url:"defaultValue,omitempty"`
@@ -88395,6 +89712,8 @@ type FormFieldPatch struct {
 	MultiSelect    *bool                        `json:"multiSelect,omitempty" url:"multiSelect,omitempty"`
 	Options        []*FormFieldPatchOptionsItem `json:"options,omitempty" url:"options,omitempty"`
 	Format         *FormFieldFormatWritable     `json:"format,omitempty" url:"format,omitempty"`
+	// A push button's: `true` makes it an image field, writing Acrobat's import-icon script as the activation action of each widget whose press does nothing, and is refused while a widget's press runs another action. `false` takes the script off each widget whose press is exactly it.
+	TakesImage *bool `json:"takesImage,omitempty" url:"takesImage,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -88452,11 +89771,25 @@ func (f *FormFieldPatch) GetGroupID() *string {
 	return f.GroupID
 }
 
+func (f *FormFieldPatch) GetAssignment() *FieldAssignment {
+	if f == nil {
+		return nil
+	}
+	return f.Assignment
+}
+
 func (f *FormFieldPatch) GetPurpose() *string {
 	if f == nil {
 		return nil
 	}
 	return f.Purpose
+}
+
+func (f *FormFieldPatch) GetPlaceholder() *string {
+	if f == nil {
+		return nil
+	}
+	return f.Placeholder
 }
 
 func (f *FormFieldPatch) GetActions() *FieldActionsPatch {
@@ -88550,6 +89883,13 @@ func (f *FormFieldPatch) GetFormat() *FormFieldFormatWritable {
 	return f.Format
 }
 
+func (f *FormFieldPatch) GetTakesImage() *bool {
+	if f == nil {
+		return nil
+	}
+	return f.TakesImage
+}
+
 func (f *FormFieldPatch) GetExtraProperties() map[string]interface{} {
 	if f == nil {
 		return nil
@@ -88613,11 +89953,25 @@ func (f *FormFieldPatch) SetGroupID(groupID *string) {
 	f.require(formFieldPatchFieldGroupID)
 }
 
+// SetAssignment sets the Assignment field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FormFieldPatch) SetAssignment(assignment *FieldAssignment) {
+	f.Assignment = assignment
+	f.require(formFieldPatchFieldAssignment)
+}
+
 // SetPurpose sets the Purpose field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (f *FormFieldPatch) SetPurpose(purpose *string) {
 	f.Purpose = purpose
 	f.require(formFieldPatchFieldPurpose)
+}
+
+// SetPlaceholder sets the Placeholder field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FormFieldPatch) SetPlaceholder(placeholder *string) {
+	f.Placeholder = placeholder
+	f.require(formFieldPatchFieldPlaceholder)
 }
 
 // SetActions sets the Actions field and marks it as non-optional;
@@ -88709,6 +90063,13 @@ func (f *FormFieldPatch) SetOptions(options []*FormFieldPatchOptionsItem) {
 func (f *FormFieldPatch) SetFormat(format *FormFieldFormatWritable) {
 	f.Format = format
 	f.require(formFieldPatchFieldFormat)
+}
+
+// SetTakesImage sets the TakesImage field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FormFieldPatch) SetTakesImage(takesImage *bool) {
+	f.TakesImage = takesImage
+	f.require(formFieldPatchFieldTakesImage)
 }
 
 func (f *FormFieldPatch) UnmarshalJSON(data []byte) error {
@@ -92285,6 +93646,7 @@ var (
 	widgetPlacementFieldTextAlign     = big.NewInt(1 << 14)
 	widgetPlacementFieldCaption       = big.NewInt(1 << 15)
 	widgetPlacementFieldCheckStyle    = big.NewInt(1 << 16)
+	widgetPlacementFieldLayout        = big.NewInt(1 << 17)
 )
 
 type WidgetPlacement struct {
@@ -92305,6 +93667,7 @@ type WidgetPlacement struct {
 	TextAlign     *WidgetPlacementTextAlign   `json:"textAlign,omitempty" url:"textAlign,omitempty"`
 	Caption       *string                     `json:"caption,omitempty" url:"caption,omitempty"`
 	CheckStyle    *WidgetPlacementCheckStyle  `json:"checkStyle,omitempty" url:"checkStyle,omitempty"`
+	Layout        *WidgetPlacementLayout      `json:"layout,omitempty" url:"layout,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -92430,6 +93793,13 @@ func (w *WidgetPlacement) GetCheckStyle() *WidgetPlacementCheckStyle {
 		return nil
 	}
 	return w.CheckStyle
+}
+
+func (w *WidgetPlacement) GetLayout() *WidgetPlacementLayout {
+	if w == nil {
+		return nil
+	}
+	return w.Layout
 }
 
 func (w *WidgetPlacement) GetExtraProperties() map[string]interface{} {
@@ -92563,6 +93933,13 @@ func (w *WidgetPlacement) SetCaption(caption *string) {
 func (w *WidgetPlacement) SetCheckStyle(checkStyle *WidgetPlacementCheckStyle) {
 	w.CheckStyle = checkStyle
 	w.require(widgetPlacementFieldCheckStyle)
+}
+
+// SetLayout sets the Layout field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WidgetPlacement) SetLayout(layout *WidgetPlacementLayout) {
+	w.Layout = layout
+	w.require(widgetPlacementFieldLayout)
 }
 
 func (w *WidgetPlacement) UnmarshalJSON(data []byte) error {
@@ -92801,6 +94178,43 @@ func NewWidgetPlacementCheckStyleFromString(s string) (WidgetPlacementCheckStyle
 }
 
 func (w WidgetPlacementCheckStyle) Ptr() *WidgetPlacementCheckStyle {
+	return &w
+}
+
+type WidgetPlacementLayout string
+
+const (
+	WidgetPlacementLayoutCaption      WidgetPlacementLayout = "caption"
+	WidgetPlacementLayoutImage        WidgetPlacementLayout = "image"
+	WidgetPlacementLayoutCaptionBelow WidgetPlacementLayout = "caption-below"
+	WidgetPlacementLayoutCaptionAbove WidgetPlacementLayout = "caption-above"
+	WidgetPlacementLayoutCaptionRight WidgetPlacementLayout = "caption-right"
+	WidgetPlacementLayoutCaptionLeft  WidgetPlacementLayout = "caption-left"
+	WidgetPlacementLayoutCaptionOver  WidgetPlacementLayout = "caption-over"
+)
+
+func NewWidgetPlacementLayoutFromString(s string) (WidgetPlacementLayout, error) {
+	switch s {
+	case "caption":
+		return WidgetPlacementLayoutCaption, nil
+	case "image":
+		return WidgetPlacementLayoutImage, nil
+	case "caption-below":
+		return WidgetPlacementLayoutCaptionBelow, nil
+	case "caption-above":
+		return WidgetPlacementLayoutCaptionAbove, nil
+	case "caption-right":
+		return WidgetPlacementLayoutCaptionRight, nil
+	case "caption-left":
+		return WidgetPlacementLayoutCaptionLeft, nil
+	case "caption-over":
+		return WidgetPlacementLayoutCaptionOver, nil
+	}
+	var t WidgetPlacementLayout
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (w WidgetPlacementLayout) Ptr() *WidgetPlacementLayout {
 	return &w
 }
 

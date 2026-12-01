@@ -9,10 +9,10 @@
       "version": "1.21"
     }
   },
-  "originGitCommit": "9af4d9ee755d6e5c20a8055654e895a81b95fb83",
+  "originGitCommit": "7b7201308398662b3f0b9fdb47aca99f653b01b5",
   "originGitCommitIsDirty": false,
   "invokedBy": "ci",
-  "requestedVersion": "3.4.0",
+  "requestedVersion": "3.5.0",
   "ciProvider": "github",
-  "sdkVersion": "v3.4.0"
+  "sdkVersion": "v3.5.0"
 }

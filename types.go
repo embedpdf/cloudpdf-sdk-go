@@ -40431,6 +40431,370 @@ func (e *ErrorResponse) String() string {
 	return fmt.Sprintf("%#v", e)
 }
 
+type FieldAssignment struct {
+	Kind       string
+	Group      *FieldAssignmentGroup
+	Anyone     *FieldAssignmentAnyone
+	Unassigned *FieldAssignmentUnassigned
+
+	rawJSON json.RawMessage
+}
+
+func (f *FieldAssignment) GetKind() string {
+	if f == nil {
+		return ""
+	}
+	return f.Kind
+}
+
+func (f *FieldAssignment) GetGroup() *FieldAssignmentGroup {
+	if f == nil {
+		return nil
+	}
+	return f.Group
+}
+
+func (f *FieldAssignment) GetAnyone() *FieldAssignmentAnyone {
+	if f == nil {
+		return nil
+	}
+	return f.Anyone
+}
+
+func (f *FieldAssignment) GetUnassigned() *FieldAssignmentUnassigned {
+	if f == nil {
+		return nil
+	}
+	return f.Unassigned
+}
+
+func (f *FieldAssignment) UnmarshalJSON(data []byte) error {
+	var unmarshaler struct {
+		Kind string `json:"kind"`
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	f.Kind = unmarshaler.Kind
+	if unmarshaler.Kind == "" {
+		return fmt.Errorf("%T did not include discriminant kind", f)
+	}
+	switch unmarshaler.Kind {
+	case "group":
+		value := new(FieldAssignmentGroup)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		f.Group = value
+	case "anyone":
+		value := new(FieldAssignmentAnyone)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		f.Anyone = value
+	case "unassigned":
+		value := new(FieldAssignmentUnassigned)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		f.Unassigned = value
+	}
+	f.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (f FieldAssignment) MarshalJSON() ([]byte, error) {
+	if err := f.validate(); err != nil {
+		return nil, err
+	}
+	if f.Group != nil {
+		return internal.MarshalJSONWithExtraProperty(f.Group, "kind", "group")
+	}
+	if f.Anyone != nil {
+		return internal.MarshalJSONWithExtraProperty(f.Anyone, "kind", "anyone")
+	}
+	if f.Unassigned != nil {
+		return internal.MarshalJSONWithExtraProperty(f.Unassigned, "kind", "unassigned")
+	}
+	if len(f.rawJSON) > 0 {
+		return f.rawJSON, nil
+	}
+	return nil, fmt.Errorf("type %T does not define a non-empty union type", f)
+}
+
+type FieldAssignmentVisitor interface {
+	VisitGroup(*FieldAssignmentGroup) error
+	VisitAnyone(*FieldAssignmentAnyone) error
+	VisitUnassigned(*FieldAssignmentUnassigned) error
+}
+
+func (f *FieldAssignment) Accept(visitor FieldAssignmentVisitor) error {
+	if f.Group != nil {
+		return visitor.VisitGroup(f.Group)
+	}
+	if f.Anyone != nil {
+		return visitor.VisitAnyone(f.Anyone)
+	}
+	if f.Unassigned != nil {
+		return visitor.VisitUnassigned(f.Unassigned)
+	}
+	return fmt.Errorf("type %T does not define a non-empty union type", f)
+}
+
+func (f *FieldAssignment) validate() error {
+	if f == nil {
+		return fmt.Errorf("type %T is nil", f)
+	}
+	var fields []string
+	if f.Group != nil {
+		fields = append(fields, "group")
+	}
+	if f.Anyone != nil {
+		fields = append(fields, "anyone")
+	}
+	if f.Unassigned != nil {
+		fields = append(fields, "unassigned")
+	}
+	if len(fields) == 0 {
+		if f.Kind != "" {
+			if len(f.rawJSON) > 0 {
+				return nil
+			}
+			return fmt.Errorf("type %T defines a discriminant set to %q but the field is not set", f, f.Kind)
+		}
+		return fmt.Errorf("type %T is empty", f)
+	}
+	if len(fields) > 1 {
+		return fmt.Errorf("type %T defines values for %s, but only one value is allowed", f, fields)
+	}
+	if f.Kind != "" {
+		field := fields[0]
+		if f.Kind != field {
+			return fmt.Errorf(
+				"type %T defines a discriminant set to %q, but it does not match the %T field; either remove or update the discriminant to match",
+				f,
+				f.Kind,
+				f,
+			)
+		}
+	}
+	return nil
+}
+
+type FieldAssignmentAnyone struct {
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (f *FieldAssignmentAnyone) GetExtraProperties() map[string]interface{} {
+	if f == nil {
+		return nil
+	}
+	return f.extraProperties
+}
+
+func (f *FieldAssignmentAnyone) require(field *big.Int) {
+	if f.explicitFields == nil {
+		f.explicitFields = big.NewInt(0)
+	}
+	f.explicitFields.Or(f.explicitFields, field)
+}
+
+func (f *FieldAssignmentAnyone) UnmarshalJSON(data []byte) error {
+	type unmarshaler FieldAssignmentAnyone
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*f = FieldAssignmentAnyone(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *f)
+	if err != nil {
+		return err
+	}
+	f.extraProperties = extraProperties
+	f.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (f *FieldAssignmentAnyone) MarshalJSON() ([]byte, error) {
+	type embed FieldAssignmentAnyone
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*f),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, f.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (f *FieldAssignmentAnyone) String() string {
+	if f == nil {
+		return "<nil>"
+	}
+	if len(f.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(f.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(f); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", f)
+}
+
+var (
+	fieldAssignmentGroupFieldGroupID = big.NewInt(1 << 0)
+)
+
+type FieldAssignmentGroup struct {
+	GroupID string `json:"groupId" url:"groupId"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (f *FieldAssignmentGroup) GetGroupID() string {
+	if f == nil {
+		return ""
+	}
+	return f.GroupID
+}
+
+func (f *FieldAssignmentGroup) GetExtraProperties() map[string]interface{} {
+	if f == nil {
+		return nil
+	}
+	return f.extraProperties
+}
+
+func (f *FieldAssignmentGroup) require(field *big.Int) {
+	if f.explicitFields == nil {
+		f.explicitFields = big.NewInt(0)
+	}
+	f.explicitFields.Or(f.explicitFields, field)
+}
+
+// SetGroupID sets the GroupID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FieldAssignmentGroup) SetGroupID(groupID string) {
+	f.GroupID = groupID
+	f.require(fieldAssignmentGroupFieldGroupID)
+}
+
+func (f *FieldAssignmentGroup) UnmarshalJSON(data []byte) error {
+	type unmarshaler FieldAssignmentGroup
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*f = FieldAssignmentGroup(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *f)
+	if err != nil {
+		return err
+	}
+	f.extraProperties = extraProperties
+	f.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (f *FieldAssignmentGroup) MarshalJSON() ([]byte, error) {
+	type embed FieldAssignmentGroup
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*f),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, f.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (f *FieldAssignmentGroup) String() string {
+	if f == nil {
+		return "<nil>"
+	}
+	if len(f.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(f.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(f); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", f)
+}
+
+type FieldAssignmentUnassigned struct {
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (f *FieldAssignmentUnassigned) GetExtraProperties() map[string]interface{} {
+	if f == nil {
+		return nil
+	}
+	return f.extraProperties
+}
+
+func (f *FieldAssignmentUnassigned) require(field *big.Int) {
+	if f.explicitFields == nil {
+		f.explicitFields = big.NewInt(0)
+	}
+	f.explicitFields.Or(f.explicitFields, field)
+}
+
+func (f *FieldAssignmentUnassigned) UnmarshalJSON(data []byte) error {
+	type unmarshaler FieldAssignmentUnassigned
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*f = FieldAssignmentUnassigned(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *f)
+	if err != nil {
+		return err
+	}
+	f.extraProperties = extraProperties
+	f.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (f *FieldAssignmentUnassigned) MarshalJSON() ([]byte, error) {
+	type embed FieldAssignmentUnassigned
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*f),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, f.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (f *FieldAssignmentUnassigned) String() string {
+	if f == nil {
+		return "<nil>"
+	}
+	if len(f.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(f.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(f); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", f)
+}
+
 var (
 	fieldLockSpecFieldAction     = big.NewInt(1 << 0)
 	fieldLockSpecFieldFields     = big.NewInt(1 << 1)
@@ -40753,6 +41117,128 @@ func NewFieldPositionZeroFromString(s string) (FieldPositionZero, error) {
 }
 
 func (f FieldPositionZero) Ptr() *FieldPositionZero {
+	return &f
+}
+
+var (
+	fieldSignatureLockFieldSignatureIndex = big.NewInt(1 << 0)
+	fieldSignatureLockFieldSource         = big.NewInt(1 << 1)
+)
+
+type FieldSignatureLock struct {
+	SignatureIndex int                      `json:"signatureIndex" url:"signatureIndex"`
+	Source         FieldSignatureLockSource `json:"source" url:"source"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (f *FieldSignatureLock) GetSignatureIndex() int {
+	if f == nil {
+		return 0
+	}
+	return f.SignatureIndex
+}
+
+func (f *FieldSignatureLock) GetSource() FieldSignatureLockSource {
+	if f == nil {
+		return ""
+	}
+	return f.Source
+}
+
+func (f *FieldSignatureLock) GetExtraProperties() map[string]interface{} {
+	if f == nil {
+		return nil
+	}
+	return f.extraProperties
+}
+
+func (f *FieldSignatureLock) require(field *big.Int) {
+	if f.explicitFields == nil {
+		f.explicitFields = big.NewInt(0)
+	}
+	f.explicitFields.Or(f.explicitFields, field)
+}
+
+// SetSignatureIndex sets the SignatureIndex field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FieldSignatureLock) SetSignatureIndex(signatureIndex int) {
+	f.SignatureIndex = signatureIndex
+	f.require(fieldSignatureLockFieldSignatureIndex)
+}
+
+// SetSource sets the Source field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FieldSignatureLock) SetSource(source FieldSignatureLockSource) {
+	f.Source = source
+	f.require(fieldSignatureLockFieldSource)
+}
+
+func (f *FieldSignatureLock) UnmarshalJSON(data []byte) error {
+	type unmarshaler FieldSignatureLock
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*f = FieldSignatureLock(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *f)
+	if err != nil {
+		return err
+	}
+	f.extraProperties = extraProperties
+	f.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (f *FieldSignatureLock) MarshalJSON() ([]byte, error) {
+	type embed FieldSignatureLock
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*f),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, f.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (f *FieldSignatureLock) String() string {
+	if f == nil {
+		return "<nil>"
+	}
+	if len(f.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(f.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(f); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", f)
+}
+
+type FieldSignatureLockSource string
+
+const (
+	FieldSignatureLockSourceFieldmdp FieldSignatureLockSource = "fieldmdp"
+	FieldSignatureLockSourceLock     FieldSignatureLockSource = "lock"
+)
+
+func NewFieldSignatureLockSourceFromString(s string) (FieldSignatureLockSource, error) {
+	switch s {
+	case "fieldmdp":
+		return FieldSignatureLockSourceFieldmdp, nil
+	case "lock":
+		return FieldSignatureLockSourceLock, nil
+	}
+	var t FieldSignatureLockSource
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (f FieldSignatureLockSource) Ptr() *FieldSignatureLockSource {
 	return &f
 }
 
@@ -42429,16 +42915,20 @@ var (
 	formFieldCheckboxFieldDefaultValueEntry = big.NewInt(1 << 9)
 	formFieldCheckboxFieldActions           = big.NewInt(1 << 10)
 	formFieldCheckboxFieldGroupID           = big.NewInt(1 << 11)
-	formFieldCheckboxFieldPurpose           = big.NewInt(1 << 12)
-	formFieldCheckboxFieldCreatedBy         = big.NewInt(1 << 13)
-	formFieldCheckboxFieldCreatedAt         = big.NewInt(1 << 14)
-	formFieldCheckboxFieldFilledBy          = big.NewInt(1 << 15)
-	formFieldCheckboxFieldFilledByName      = big.NewInt(1 << 16)
-	formFieldCheckboxFieldFilledAt          = big.NewInt(1 << 17)
-	formFieldCheckboxFieldImportedBy        = big.NewInt(1 << 18)
-	formFieldCheckboxFieldWidgets           = big.NewInt(1 << 19)
-	formFieldCheckboxFieldChecked           = big.NewInt(1 << 20)
-	formFieldCheckboxFieldExportValue       = big.NewInt(1 << 21)
+	formFieldCheckboxFieldAssignment        = big.NewInt(1 << 12)
+	formFieldCheckboxFieldLockedBy          = big.NewInt(1 << 13)
+	formFieldCheckboxFieldPurpose           = big.NewInt(1 << 14)
+	formFieldCheckboxFieldPlaceholder       = big.NewInt(1 << 15)
+	formFieldCheckboxFieldCreatedBy         = big.NewInt(1 << 16)
+	formFieldCheckboxFieldCreatedAt         = big.NewInt(1 << 17)
+	formFieldCheckboxFieldFilledBy          = big.NewInt(1 << 18)
+	formFieldCheckboxFieldFilledByName      = big.NewInt(1 << 19)
+	formFieldCheckboxFieldFilledAt          = big.NewInt(1 << 20)
+	formFieldCheckboxFieldImportedBy        = big.NewInt(1 << 21)
+	formFieldCheckboxFieldWidgets           = big.NewInt(1 << 22)
+	formFieldCheckboxFieldChecked           = big.NewInt(1 << 23)
+	formFieldCheckboxFieldExportValue       = big.NewInt(1 << 24)
+	formFieldCheckboxFieldHasValuesList     = big.NewInt(1 << 25)
 )
 
 type FormFieldCheckbox struct {
@@ -42454,7 +42944,10 @@ type FormFieldCheckbox struct {
 	DefaultValueEntry *FormValueEntry                 `json:"defaultValueEntry" url:"defaultValueEntry"`
 	Actions           *PdfFieldActions                `json:"actions,omitempty" url:"actions,omitempty"`
 	GroupID           *string                         `json:"groupId,omitempty" url:"groupId,omitempty"`
+	Assignment        *FieldAssignment                `json:"assignment" url:"assignment"`
+	LockedBy          *FieldSignatureLock             `json:"lockedBy,omitempty" url:"lockedBy,omitempty"`
 	Purpose           *string                         `json:"purpose,omitempty" url:"purpose,omitempty"`
+	Placeholder       *string                         `json:"placeholder,omitempty" url:"placeholder,omitempty"`
 	CreatedBy         *string                         `json:"createdBy,omitempty" url:"createdBy,omitempty"`
 	CreatedAt         *time.Time                      `json:"createdAt,omitempty" url:"createdAt,omitempty"`
 	FilledBy          *string                         `json:"filledBy,omitempty" url:"filledBy,omitempty"`
@@ -42464,6 +42957,8 @@ type FormFieldCheckbox struct {
 	Widgets           []*FormFieldCheckboxWidgetsItem `json:"widgets" url:"widgets"`
 	Checked           bool                            `json:"checked" url:"checked"`
 	ExportValue       string                          `json:"exportValue" url:"exportValue"`
+	// Whether the field names its widgets' values in a list (`/Opt`), as Acrobat does for values that repeat or aren't plain names: each widget's `exportValue` is then the list's entry at its place, and its `onState` only a key.
+	HasValuesList bool `json:"hasValuesList" url:"hasValuesList"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -42556,11 +43051,32 @@ func (f *FormFieldCheckbox) GetGroupID() *string {
 	return f.GroupID
 }
 
+func (f *FormFieldCheckbox) GetAssignment() *FieldAssignment {
+	if f == nil {
+		return nil
+	}
+	return f.Assignment
+}
+
+func (f *FormFieldCheckbox) GetLockedBy() *FieldSignatureLock {
+	if f == nil {
+		return nil
+	}
+	return f.LockedBy
+}
+
 func (f *FormFieldCheckbox) GetPurpose() *string {
 	if f == nil {
 		return nil
 	}
 	return f.Purpose
+}
+
+func (f *FormFieldCheckbox) GetPlaceholder() *string {
+	if f == nil {
+		return nil
+	}
+	return f.Placeholder
 }
 
 func (f *FormFieldCheckbox) GetCreatedBy() *string {
@@ -42624,6 +43140,13 @@ func (f *FormFieldCheckbox) GetExportValue() string {
 		return ""
 	}
 	return f.ExportValue
+}
+
+func (f *FormFieldCheckbox) GetHasValuesList() bool {
+	if f == nil {
+		return false
+	}
+	return f.HasValuesList
 }
 
 func (f *FormFieldCheckbox) GetExtraProperties() map[string]interface{} {
@@ -42724,11 +43247,32 @@ func (f *FormFieldCheckbox) SetGroupID(groupID *string) {
 	f.require(formFieldCheckboxFieldGroupID)
 }
 
+// SetAssignment sets the Assignment field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FormFieldCheckbox) SetAssignment(assignment *FieldAssignment) {
+	f.Assignment = assignment
+	f.require(formFieldCheckboxFieldAssignment)
+}
+
+// SetLockedBy sets the LockedBy field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FormFieldCheckbox) SetLockedBy(lockedBy *FieldSignatureLock) {
+	f.LockedBy = lockedBy
+	f.require(formFieldCheckboxFieldLockedBy)
+}
+
 // SetPurpose sets the Purpose field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (f *FormFieldCheckbox) SetPurpose(purpose *string) {
 	f.Purpose = purpose
 	f.require(formFieldCheckboxFieldPurpose)
+}
+
+// SetPlaceholder sets the Placeholder field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FormFieldCheckbox) SetPlaceholder(placeholder *string) {
+	f.Placeholder = placeholder
+	f.require(formFieldCheckboxFieldPlaceholder)
 }
 
 // SetCreatedBy sets the CreatedBy field and marks it as non-optional;
@@ -42792,6 +43336,13 @@ func (f *FormFieldCheckbox) SetChecked(checked bool) {
 func (f *FormFieldCheckbox) SetExportValue(exportValue string) {
 	f.ExportValue = exportValue
 	f.require(formFieldCheckboxFieldExportValue)
+}
+
+// SetHasValuesList sets the HasValuesList field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FormFieldCheckbox) SetHasValuesList(hasValuesList bool) {
+	f.HasValuesList = hasValuesList
+	f.require(formFieldCheckboxFieldHasValuesList)
 }
 
 func (f *FormFieldCheckbox) UnmarshalJSON(data []byte) error {
@@ -43047,19 +43598,22 @@ var (
 	formFieldComboboxFieldDefaultValueEntry = big.NewInt(1 << 9)
 	formFieldComboboxFieldActions           = big.NewInt(1 << 10)
 	formFieldComboboxFieldGroupID           = big.NewInt(1 << 11)
-	formFieldComboboxFieldPurpose           = big.NewInt(1 << 12)
-	formFieldComboboxFieldCreatedBy         = big.NewInt(1 << 13)
-	formFieldComboboxFieldCreatedAt         = big.NewInt(1 << 14)
-	formFieldComboboxFieldFilledBy          = big.NewInt(1 << 15)
-	formFieldComboboxFieldFilledByName      = big.NewInt(1 << 16)
-	formFieldComboboxFieldFilledAt          = big.NewInt(1 << 17)
-	formFieldComboboxFieldImportedBy        = big.NewInt(1 << 18)
-	formFieldComboboxFieldWidgets           = big.NewInt(1 << 19)
-	formFieldComboboxFieldValue             = big.NewInt(1 << 20)
-	formFieldComboboxFieldDefaultValue      = big.NewInt(1 << 21)
-	formFieldComboboxFieldEdit              = big.NewInt(1 << 22)
-	formFieldComboboxFieldOptions           = big.NewInt(1 << 23)
-	formFieldComboboxFieldFormat            = big.NewInt(1 << 24)
+	formFieldComboboxFieldAssignment        = big.NewInt(1 << 12)
+	formFieldComboboxFieldLockedBy          = big.NewInt(1 << 13)
+	formFieldComboboxFieldPurpose           = big.NewInt(1 << 14)
+	formFieldComboboxFieldPlaceholder       = big.NewInt(1 << 15)
+	formFieldComboboxFieldCreatedBy         = big.NewInt(1 << 16)
+	formFieldComboboxFieldCreatedAt         = big.NewInt(1 << 17)
+	formFieldComboboxFieldFilledBy          = big.NewInt(1 << 18)
+	formFieldComboboxFieldFilledByName      = big.NewInt(1 << 19)
+	formFieldComboboxFieldFilledAt          = big.NewInt(1 << 20)
+	formFieldComboboxFieldImportedBy        = big.NewInt(1 << 21)
+	formFieldComboboxFieldWidgets           = big.NewInt(1 << 22)
+	formFieldComboboxFieldValue             = big.NewInt(1 << 23)
+	formFieldComboboxFieldDefaultValue      = big.NewInt(1 << 24)
+	formFieldComboboxFieldEdit              = big.NewInt(1 << 25)
+	formFieldComboboxFieldOptions           = big.NewInt(1 << 26)
+	formFieldComboboxFieldFormat            = big.NewInt(1 << 27)
 )
 
 type FormFieldCombobox struct {
@@ -43075,7 +43629,10 @@ type FormFieldCombobox struct {
 	DefaultValueEntry *FormValueEntry                 `json:"defaultValueEntry" url:"defaultValueEntry"`
 	Actions           *PdfFieldActions                `json:"actions,omitempty" url:"actions,omitempty"`
 	GroupID           *string                         `json:"groupId,omitempty" url:"groupId,omitempty"`
+	Assignment        *FieldAssignment                `json:"assignment" url:"assignment"`
+	LockedBy          *FieldSignatureLock             `json:"lockedBy,omitempty" url:"lockedBy,omitempty"`
 	Purpose           *string                         `json:"purpose,omitempty" url:"purpose,omitempty"`
+	Placeholder       *string                         `json:"placeholder,omitempty" url:"placeholder,omitempty"`
 	CreatedBy         *string                         `json:"createdBy,omitempty" url:"createdBy,omitempty"`
 	CreatedAt         *time.Time                      `json:"createdAt,omitempty" url:"createdAt,omitempty"`
 	FilledBy          *string                         `json:"filledBy,omitempty" url:"filledBy,omitempty"`
@@ -43181,11 +43738,32 @@ func (f *FormFieldCombobox) GetGroupID() *string {
 	return f.GroupID
 }
 
+func (f *FormFieldCombobox) GetAssignment() *FieldAssignment {
+	if f == nil {
+		return nil
+	}
+	return f.Assignment
+}
+
+func (f *FormFieldCombobox) GetLockedBy() *FieldSignatureLock {
+	if f == nil {
+		return nil
+	}
+	return f.LockedBy
+}
+
 func (f *FormFieldCombobox) GetPurpose() *string {
 	if f == nil {
 		return nil
 	}
 	return f.Purpose
+}
+
+func (f *FormFieldCombobox) GetPlaceholder() *string {
+	if f == nil {
+		return nil
+	}
+	return f.Placeholder
 }
 
 func (f *FormFieldCombobox) GetCreatedBy() *string {
@@ -43370,11 +43948,32 @@ func (f *FormFieldCombobox) SetGroupID(groupID *string) {
 	f.require(formFieldComboboxFieldGroupID)
 }
 
+// SetAssignment sets the Assignment field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FormFieldCombobox) SetAssignment(assignment *FieldAssignment) {
+	f.Assignment = assignment
+	f.require(formFieldComboboxFieldAssignment)
+}
+
+// SetLockedBy sets the LockedBy field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FormFieldCombobox) SetLockedBy(lockedBy *FieldSignatureLock) {
+	f.LockedBy = lockedBy
+	f.require(formFieldComboboxFieldLockedBy)
+}
+
 // SetPurpose sets the Purpose field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (f *FormFieldCombobox) SetPurpose(purpose *string) {
 	f.Purpose = purpose
 	f.require(formFieldComboboxFieldPurpose)
+}
+
+// SetPlaceholder sets the Placeholder field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FormFieldCombobox) SetPlaceholder(placeholder *string) {
+	f.Placeholder = placeholder
+	f.require(formFieldComboboxFieldPlaceholder)
 }
 
 // SetCreatedBy sets the CreatedBy field and marks it as non-optional;
@@ -44050,19 +44649,22 @@ var (
 	formFieldListboxFieldDefaultValueEntry = big.NewInt(1 << 9)
 	formFieldListboxFieldActions           = big.NewInt(1 << 10)
 	formFieldListboxFieldGroupID           = big.NewInt(1 << 11)
-	formFieldListboxFieldPurpose           = big.NewInt(1 << 12)
-	formFieldListboxFieldCreatedBy         = big.NewInt(1 << 13)
-	formFieldListboxFieldCreatedAt         = big.NewInt(1 << 14)
-	formFieldListboxFieldFilledBy          = big.NewInt(1 << 15)
-	formFieldListboxFieldFilledByName      = big.NewInt(1 << 16)
-	formFieldListboxFieldFilledAt          = big.NewInt(1 << 17)
-	formFieldListboxFieldImportedBy        = big.NewInt(1 << 18)
-	formFieldListboxFieldWidgets           = big.NewInt(1 << 19)
-	formFieldListboxFieldSelectedValues    = big.NewInt(1 << 20)
-	formFieldListboxFieldDefaultValue      = big.NewInt(1 << 21)
-	formFieldListboxFieldMultiSelect       = big.NewInt(1 << 22)
-	formFieldListboxFieldOptions           = big.NewInt(1 << 23)
-	formFieldListboxFieldTopIndex          = big.NewInt(1 << 24)
+	formFieldListboxFieldAssignment        = big.NewInt(1 << 12)
+	formFieldListboxFieldLockedBy          = big.NewInt(1 << 13)
+	formFieldListboxFieldPurpose           = big.NewInt(1 << 14)
+	formFieldListboxFieldPlaceholder       = big.NewInt(1 << 15)
+	formFieldListboxFieldCreatedBy         = big.NewInt(1 << 16)
+	formFieldListboxFieldCreatedAt         = big.NewInt(1 << 17)
+	formFieldListboxFieldFilledBy          = big.NewInt(1 << 18)
+	formFieldListboxFieldFilledByName      = big.NewInt(1 << 19)
+	formFieldListboxFieldFilledAt          = big.NewInt(1 << 20)
+	formFieldListboxFieldImportedBy        = big.NewInt(1 << 21)
+	formFieldListboxFieldWidgets           = big.NewInt(1 << 22)
+	formFieldListboxFieldSelectedValues    = big.NewInt(1 << 23)
+	formFieldListboxFieldDefaultValue      = big.NewInt(1 << 24)
+	formFieldListboxFieldMultiSelect       = big.NewInt(1 << 25)
+	formFieldListboxFieldOptions           = big.NewInt(1 << 26)
+	formFieldListboxFieldTopIndex          = big.NewInt(1 << 27)
 )
 
 type FormFieldListbox struct {
@@ -44078,7 +44680,10 @@ type FormFieldListbox struct {
 	DefaultValueEntry *FormValueEntry                `json:"defaultValueEntry" url:"defaultValueEntry"`
 	Actions           *PdfFieldActions               `json:"actions,omitempty" url:"actions,omitempty"`
 	GroupID           *string                        `json:"groupId,omitempty" url:"groupId,omitempty"`
+	Assignment        *FieldAssignment               `json:"assignment" url:"assignment"`
+	LockedBy          *FieldSignatureLock            `json:"lockedBy,omitempty" url:"lockedBy,omitempty"`
 	Purpose           *string                        `json:"purpose,omitempty" url:"purpose,omitempty"`
+	Placeholder       *string                        `json:"placeholder,omitempty" url:"placeholder,omitempty"`
 	CreatedBy         *string                        `json:"createdBy,omitempty" url:"createdBy,omitempty"`
 	CreatedAt         *time.Time                     `json:"createdAt,omitempty" url:"createdAt,omitempty"`
 	FilledBy          *string                        `json:"filledBy,omitempty" url:"filledBy,omitempty"`
@@ -44183,11 +44788,32 @@ func (f *FormFieldListbox) GetGroupID() *string {
 	return f.GroupID
 }
 
+func (f *FormFieldListbox) GetAssignment() *FieldAssignment {
+	if f == nil {
+		return nil
+	}
+	return f.Assignment
+}
+
+func (f *FormFieldListbox) GetLockedBy() *FieldSignatureLock {
+	if f == nil {
+		return nil
+	}
+	return f.LockedBy
+}
+
 func (f *FormFieldListbox) GetPurpose() *string {
 	if f == nil {
 		return nil
 	}
 	return f.Purpose
+}
+
+func (f *FormFieldListbox) GetPlaceholder() *string {
+	if f == nil {
+		return nil
+	}
+	return f.Placeholder
 }
 
 func (f *FormFieldListbox) GetCreatedBy() *string {
@@ -44372,11 +44998,32 @@ func (f *FormFieldListbox) SetGroupID(groupID *string) {
 	f.require(formFieldListboxFieldGroupID)
 }
 
+// SetAssignment sets the Assignment field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FormFieldListbox) SetAssignment(assignment *FieldAssignment) {
+	f.Assignment = assignment
+	f.require(formFieldListboxFieldAssignment)
+}
+
+// SetLockedBy sets the LockedBy field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FormFieldListbox) SetLockedBy(lockedBy *FieldSignatureLock) {
+	f.LockedBy = lockedBy
+	f.require(formFieldListboxFieldLockedBy)
+}
+
 // SetPurpose sets the Purpose field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (f *FormFieldListbox) SetPurpose(purpose *string) {
 	f.Purpose = purpose
 	f.require(formFieldListboxFieldPurpose)
+}
+
+// SetPlaceholder sets the Placeholder field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FormFieldListbox) SetPlaceholder(placeholder *string) {
+	f.Placeholder = placeholder
+	f.require(formFieldListboxFieldPlaceholder)
 }
 
 // SetCreatedBy sets the CreatedBy field and marks it as non-optional;
@@ -44668,14 +45315,19 @@ var (
 	formFieldPushbuttonFieldDefaultValueEntry = big.NewInt(1 << 9)
 	formFieldPushbuttonFieldActions           = big.NewInt(1 << 10)
 	formFieldPushbuttonFieldGroupID           = big.NewInt(1 << 11)
-	formFieldPushbuttonFieldPurpose           = big.NewInt(1 << 12)
-	formFieldPushbuttonFieldCreatedBy         = big.NewInt(1 << 13)
-	formFieldPushbuttonFieldCreatedAt         = big.NewInt(1 << 14)
-	formFieldPushbuttonFieldFilledBy          = big.NewInt(1 << 15)
-	formFieldPushbuttonFieldFilledByName      = big.NewInt(1 << 16)
-	formFieldPushbuttonFieldFilledAt          = big.NewInt(1 << 17)
-	formFieldPushbuttonFieldImportedBy        = big.NewInt(1 << 18)
-	formFieldPushbuttonFieldWidgets           = big.NewInt(1 << 19)
+	formFieldPushbuttonFieldAssignment        = big.NewInt(1 << 12)
+	formFieldPushbuttonFieldLockedBy          = big.NewInt(1 << 13)
+	formFieldPushbuttonFieldPurpose           = big.NewInt(1 << 14)
+	formFieldPushbuttonFieldPlaceholder       = big.NewInt(1 << 15)
+	formFieldPushbuttonFieldCreatedBy         = big.NewInt(1 << 16)
+	formFieldPushbuttonFieldCreatedAt         = big.NewInt(1 << 17)
+	formFieldPushbuttonFieldFilledBy          = big.NewInt(1 << 18)
+	formFieldPushbuttonFieldFilledByName      = big.NewInt(1 << 19)
+	formFieldPushbuttonFieldFilledAt          = big.NewInt(1 << 20)
+	formFieldPushbuttonFieldImportedBy        = big.NewInt(1 << 21)
+	formFieldPushbuttonFieldWidgets           = big.NewInt(1 << 22)
+	formFieldPushbuttonFieldHasImage          = big.NewInt(1 << 23)
+	formFieldPushbuttonFieldTakesImage        = big.NewInt(1 << 24)
 )
 
 type FormFieldPushbutton struct {
@@ -44691,7 +45343,10 @@ type FormFieldPushbutton struct {
 	DefaultValueEntry *FormValueEntry           `json:"defaultValueEntry" url:"defaultValueEntry"`
 	Actions           *PdfFieldActions          `json:"actions,omitempty" url:"actions,omitempty"`
 	GroupID           *string                   `json:"groupId,omitempty" url:"groupId,omitempty"`
+	Assignment        *FieldAssignment          `json:"assignment" url:"assignment"`
+	LockedBy          *FieldSignatureLock       `json:"lockedBy,omitempty" url:"lockedBy,omitempty"`
 	Purpose           *string                   `json:"purpose,omitempty" url:"purpose,omitempty"`
+	Placeholder       *string                   `json:"placeholder,omitempty" url:"placeholder,omitempty"`
 	CreatedBy         *string                   `json:"createdBy,omitempty" url:"createdBy,omitempty"`
 	CreatedAt         *time.Time                `json:"createdAt,omitempty" url:"createdAt,omitempty"`
 	FilledBy          *string                   `json:"filledBy,omitempty" url:"filledBy,omitempty"`
@@ -44699,6 +45354,9 @@ type FormFieldPushbutton struct {
 	FilledAt          *time.Time                `json:"filledAt,omitempty" url:"filledAt,omitempty"`
 	ImportedBy        *string                   `json:"importedBy,omitempty" url:"importedBy,omitempty"`
 	Widgets           []*FormWidget             `json:"widgets" url:"widgets"`
+	HasImage          bool                      `json:"hasImage" url:"hasImage"`
+	// Whether the push button is an image field, which a person fills with a picture: it has a widget, and every widget's press runs Acrobat's import-icon script (`event.target.buttonImportIcon()`) and nothing else.
+	TakesImage bool `json:"takesImage" url:"takesImage"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -44791,11 +45449,32 @@ func (f *FormFieldPushbutton) GetGroupID() *string {
 	return f.GroupID
 }
 
+func (f *FormFieldPushbutton) GetAssignment() *FieldAssignment {
+	if f == nil {
+		return nil
+	}
+	return f.Assignment
+}
+
+func (f *FormFieldPushbutton) GetLockedBy() *FieldSignatureLock {
+	if f == nil {
+		return nil
+	}
+	return f.LockedBy
+}
+
 func (f *FormFieldPushbutton) GetPurpose() *string {
 	if f == nil {
 		return nil
 	}
 	return f.Purpose
+}
+
+func (f *FormFieldPushbutton) GetPlaceholder() *string {
+	if f == nil {
+		return nil
+	}
+	return f.Placeholder
 }
 
 func (f *FormFieldPushbutton) GetCreatedBy() *string {
@@ -44845,6 +45524,20 @@ func (f *FormFieldPushbutton) GetWidgets() []*FormWidget {
 		return nil
 	}
 	return f.Widgets
+}
+
+func (f *FormFieldPushbutton) GetHasImage() bool {
+	if f == nil {
+		return false
+	}
+	return f.HasImage
+}
+
+func (f *FormFieldPushbutton) GetTakesImage() bool {
+	if f == nil {
+		return false
+	}
+	return f.TakesImage
 }
 
 func (f *FormFieldPushbutton) GetExtraProperties() map[string]interface{} {
@@ -44945,11 +45638,32 @@ func (f *FormFieldPushbutton) SetGroupID(groupID *string) {
 	f.require(formFieldPushbuttonFieldGroupID)
 }
 
+// SetAssignment sets the Assignment field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FormFieldPushbutton) SetAssignment(assignment *FieldAssignment) {
+	f.Assignment = assignment
+	f.require(formFieldPushbuttonFieldAssignment)
+}
+
+// SetLockedBy sets the LockedBy field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FormFieldPushbutton) SetLockedBy(lockedBy *FieldSignatureLock) {
+	f.LockedBy = lockedBy
+	f.require(formFieldPushbuttonFieldLockedBy)
+}
+
 // SetPurpose sets the Purpose field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (f *FormFieldPushbutton) SetPurpose(purpose *string) {
 	f.Purpose = purpose
 	f.require(formFieldPushbuttonFieldPurpose)
+}
+
+// SetPlaceholder sets the Placeholder field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FormFieldPushbutton) SetPlaceholder(placeholder *string) {
+	f.Placeholder = placeholder
+	f.require(formFieldPushbuttonFieldPlaceholder)
 }
 
 // SetCreatedBy sets the CreatedBy field and marks it as non-optional;
@@ -44999,6 +45713,20 @@ func (f *FormFieldPushbutton) SetImportedBy(importedBy *string) {
 func (f *FormFieldPushbutton) SetWidgets(widgets []*FormWidget) {
 	f.Widgets = widgets
 	f.require(formFieldPushbuttonFieldWidgets)
+}
+
+// SetHasImage sets the HasImage field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FormFieldPushbutton) SetHasImage(hasImage bool) {
+	f.HasImage = hasImage
+	f.require(formFieldPushbuttonFieldHasImage)
+}
+
+// SetTakesImage sets the TakesImage field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FormFieldPushbutton) SetTakesImage(takesImage bool) {
+	f.TakesImage = takesImage
+	f.require(formFieldPushbuttonFieldTakesImage)
 }
 
 func (f *FormFieldPushbutton) UnmarshalJSON(data []byte) error {
@@ -45090,17 +45818,21 @@ var (
 	formFieldRadioFieldDefaultValueEntry = big.NewInt(1 << 9)
 	formFieldRadioFieldActions           = big.NewInt(1 << 10)
 	formFieldRadioFieldGroupID           = big.NewInt(1 << 11)
-	formFieldRadioFieldPurpose           = big.NewInt(1 << 12)
-	formFieldRadioFieldCreatedBy         = big.NewInt(1 << 13)
-	formFieldRadioFieldCreatedAt         = big.NewInt(1 << 14)
-	formFieldRadioFieldFilledBy          = big.NewInt(1 << 15)
-	formFieldRadioFieldFilledByName      = big.NewInt(1 << 16)
-	formFieldRadioFieldFilledAt          = big.NewInt(1 << 17)
-	formFieldRadioFieldImportedBy        = big.NewInt(1 << 18)
-	formFieldRadioFieldWidgets           = big.NewInt(1 << 19)
-	formFieldRadioFieldValue             = big.NewInt(1 << 20)
-	formFieldRadioFieldRadiosInUnison    = big.NewInt(1 << 21)
-	formFieldRadioFieldNoToggleToOff     = big.NewInt(1 << 22)
+	formFieldRadioFieldAssignment        = big.NewInt(1 << 12)
+	formFieldRadioFieldLockedBy          = big.NewInt(1 << 13)
+	formFieldRadioFieldPurpose           = big.NewInt(1 << 14)
+	formFieldRadioFieldPlaceholder       = big.NewInt(1 << 15)
+	formFieldRadioFieldCreatedBy         = big.NewInt(1 << 16)
+	formFieldRadioFieldCreatedAt         = big.NewInt(1 << 17)
+	formFieldRadioFieldFilledBy          = big.NewInt(1 << 18)
+	formFieldRadioFieldFilledByName      = big.NewInt(1 << 19)
+	formFieldRadioFieldFilledAt          = big.NewInt(1 << 20)
+	formFieldRadioFieldImportedBy        = big.NewInt(1 << 21)
+	formFieldRadioFieldWidgets           = big.NewInt(1 << 22)
+	formFieldRadioFieldValue             = big.NewInt(1 << 23)
+	formFieldRadioFieldRadiosInUnison    = big.NewInt(1 << 24)
+	formFieldRadioFieldNoToggleToOff     = big.NewInt(1 << 25)
+	formFieldRadioFieldHasValuesList     = big.NewInt(1 << 26)
 )
 
 type FormFieldRadio struct {
@@ -45116,7 +45848,10 @@ type FormFieldRadio struct {
 	DefaultValueEntry *FormValueEntry              `json:"defaultValueEntry" url:"defaultValueEntry"`
 	Actions           *PdfFieldActions             `json:"actions,omitempty" url:"actions,omitempty"`
 	GroupID           *string                      `json:"groupId,omitempty" url:"groupId,omitempty"`
+	Assignment        *FieldAssignment             `json:"assignment" url:"assignment"`
+	LockedBy          *FieldSignatureLock          `json:"lockedBy,omitempty" url:"lockedBy,omitempty"`
 	Purpose           *string                      `json:"purpose,omitempty" url:"purpose,omitempty"`
+	Placeholder       *string                      `json:"placeholder,omitempty" url:"placeholder,omitempty"`
 	CreatedBy         *string                      `json:"createdBy,omitempty" url:"createdBy,omitempty"`
 	CreatedAt         *time.Time                   `json:"createdAt,omitempty" url:"createdAt,omitempty"`
 	FilledBy          *string                      `json:"filledBy,omitempty" url:"filledBy,omitempty"`
@@ -45127,6 +45862,8 @@ type FormFieldRadio struct {
 	Value             string                       `json:"value" url:"value"`
 	RadiosInUnison    bool                         `json:"radiosInUnison" url:"radiosInUnison"`
 	NoToggleToOff     bool                         `json:"noToggleToOff" url:"noToggleToOff"`
+	// Whether the field names its widgets' values in a list (`/Opt`), as Acrobat does for values that repeat or aren't plain names: each widget's `exportValue` is then the list's entry at its place, and its `onState` only a key.
+	HasValuesList bool `json:"hasValuesList" url:"hasValuesList"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -45219,11 +45956,32 @@ func (f *FormFieldRadio) GetGroupID() *string {
 	return f.GroupID
 }
 
+func (f *FormFieldRadio) GetAssignment() *FieldAssignment {
+	if f == nil {
+		return nil
+	}
+	return f.Assignment
+}
+
+func (f *FormFieldRadio) GetLockedBy() *FieldSignatureLock {
+	if f == nil {
+		return nil
+	}
+	return f.LockedBy
+}
+
 func (f *FormFieldRadio) GetPurpose() *string {
 	if f == nil {
 		return nil
 	}
 	return f.Purpose
+}
+
+func (f *FormFieldRadio) GetPlaceholder() *string {
+	if f == nil {
+		return nil
+	}
+	return f.Placeholder
 }
 
 func (f *FormFieldRadio) GetCreatedBy() *string {
@@ -45294,6 +46052,13 @@ func (f *FormFieldRadio) GetNoToggleToOff() bool {
 		return false
 	}
 	return f.NoToggleToOff
+}
+
+func (f *FormFieldRadio) GetHasValuesList() bool {
+	if f == nil {
+		return false
+	}
+	return f.HasValuesList
 }
 
 func (f *FormFieldRadio) GetExtraProperties() map[string]interface{} {
@@ -45394,11 +46159,32 @@ func (f *FormFieldRadio) SetGroupID(groupID *string) {
 	f.require(formFieldRadioFieldGroupID)
 }
 
+// SetAssignment sets the Assignment field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FormFieldRadio) SetAssignment(assignment *FieldAssignment) {
+	f.Assignment = assignment
+	f.require(formFieldRadioFieldAssignment)
+}
+
+// SetLockedBy sets the LockedBy field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FormFieldRadio) SetLockedBy(lockedBy *FieldSignatureLock) {
+	f.LockedBy = lockedBy
+	f.require(formFieldRadioFieldLockedBy)
+}
+
 // SetPurpose sets the Purpose field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (f *FormFieldRadio) SetPurpose(purpose *string) {
 	f.Purpose = purpose
 	f.require(formFieldRadioFieldPurpose)
+}
+
+// SetPlaceholder sets the Placeholder field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FormFieldRadio) SetPlaceholder(placeholder *string) {
+	f.Placeholder = placeholder
+	f.require(formFieldRadioFieldPlaceholder)
 }
 
 // SetCreatedBy sets the CreatedBy field and marks it as non-optional;
@@ -45469,6 +46255,13 @@ func (f *FormFieldRadio) SetRadiosInUnison(radiosInUnison bool) {
 func (f *FormFieldRadio) SetNoToggleToOff(noToggleToOff bool) {
 	f.NoToggleToOff = noToggleToOff
 	f.require(formFieldRadioFieldNoToggleToOff)
+}
+
+// SetHasValuesList sets the HasValuesList field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FormFieldRadio) SetHasValuesList(hasValuesList bool) {
+	f.HasValuesList = hasValuesList
+	f.require(formFieldRadioFieldHasValuesList)
 }
 
 func (f *FormFieldRadio) UnmarshalJSON(data []byte) error {
@@ -46018,14 +46811,17 @@ var (
 	formFieldSignatureFieldDefaultValueEntry = big.NewInt(1 << 9)
 	formFieldSignatureFieldActions           = big.NewInt(1 << 10)
 	formFieldSignatureFieldGroupID           = big.NewInt(1 << 11)
-	formFieldSignatureFieldPurpose           = big.NewInt(1 << 12)
-	formFieldSignatureFieldCreatedBy         = big.NewInt(1 << 13)
-	formFieldSignatureFieldCreatedAt         = big.NewInt(1 << 14)
-	formFieldSignatureFieldFilledBy          = big.NewInt(1 << 15)
-	formFieldSignatureFieldFilledByName      = big.NewInt(1 << 16)
-	formFieldSignatureFieldFilledAt          = big.NewInt(1 << 17)
-	formFieldSignatureFieldImportedBy        = big.NewInt(1 << 18)
-	formFieldSignatureFieldWidgets           = big.NewInt(1 << 19)
+	formFieldSignatureFieldAssignment        = big.NewInt(1 << 12)
+	formFieldSignatureFieldLockedBy          = big.NewInt(1 << 13)
+	formFieldSignatureFieldPurpose           = big.NewInt(1 << 14)
+	formFieldSignatureFieldPlaceholder       = big.NewInt(1 << 15)
+	formFieldSignatureFieldCreatedBy         = big.NewInt(1 << 16)
+	formFieldSignatureFieldCreatedAt         = big.NewInt(1 << 17)
+	formFieldSignatureFieldFilledBy          = big.NewInt(1 << 18)
+	formFieldSignatureFieldFilledByName      = big.NewInt(1 << 19)
+	formFieldSignatureFieldFilledAt          = big.NewInt(1 << 20)
+	formFieldSignatureFieldImportedBy        = big.NewInt(1 << 21)
+	formFieldSignatureFieldWidgets           = big.NewInt(1 << 22)
 )
 
 type FormFieldSignature struct {
@@ -46041,7 +46837,10 @@ type FormFieldSignature struct {
 	DefaultValueEntry *FormValueEntry          `json:"defaultValueEntry" url:"defaultValueEntry"`
 	Actions           *PdfFieldActions         `json:"actions,omitempty" url:"actions,omitempty"`
 	GroupID           *string                  `json:"groupId,omitempty" url:"groupId,omitempty"`
+	Assignment        *FieldAssignment         `json:"assignment" url:"assignment"`
+	LockedBy          *FieldSignatureLock      `json:"lockedBy,omitempty" url:"lockedBy,omitempty"`
 	Purpose           *string                  `json:"purpose,omitempty" url:"purpose,omitempty"`
+	Placeholder       *string                  `json:"placeholder,omitempty" url:"placeholder,omitempty"`
 	CreatedBy         *string                  `json:"createdBy,omitempty" url:"createdBy,omitempty"`
 	CreatedAt         *time.Time               `json:"createdAt,omitempty" url:"createdAt,omitempty"`
 	FilledBy          *string                  `json:"filledBy,omitempty" url:"filledBy,omitempty"`
@@ -46141,11 +46940,32 @@ func (f *FormFieldSignature) GetGroupID() *string {
 	return f.GroupID
 }
 
+func (f *FormFieldSignature) GetAssignment() *FieldAssignment {
+	if f == nil {
+		return nil
+	}
+	return f.Assignment
+}
+
+func (f *FormFieldSignature) GetLockedBy() *FieldSignatureLock {
+	if f == nil {
+		return nil
+	}
+	return f.LockedBy
+}
+
 func (f *FormFieldSignature) GetPurpose() *string {
 	if f == nil {
 		return nil
 	}
 	return f.Purpose
+}
+
+func (f *FormFieldSignature) GetPlaceholder() *string {
+	if f == nil {
+		return nil
+	}
+	return f.Placeholder
 }
 
 func (f *FormFieldSignature) GetCreatedBy() *string {
@@ -46295,11 +47115,32 @@ func (f *FormFieldSignature) SetGroupID(groupID *string) {
 	f.require(formFieldSignatureFieldGroupID)
 }
 
+// SetAssignment sets the Assignment field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FormFieldSignature) SetAssignment(assignment *FieldAssignment) {
+	f.Assignment = assignment
+	f.require(formFieldSignatureFieldAssignment)
+}
+
+// SetLockedBy sets the LockedBy field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FormFieldSignature) SetLockedBy(lockedBy *FieldSignatureLock) {
+	f.LockedBy = lockedBy
+	f.require(formFieldSignatureFieldLockedBy)
+}
+
 // SetPurpose sets the Purpose field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (f *FormFieldSignature) SetPurpose(purpose *string) {
 	f.Purpose = purpose
 	f.require(formFieldSignatureFieldPurpose)
+}
+
+// SetPlaceholder sets the Placeholder field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FormFieldSignature) SetPlaceholder(placeholder *string) {
+	f.Placeholder = placeholder
+	f.require(formFieldSignatureFieldPlaceholder)
 }
 
 // SetCreatedBy sets the CreatedBy field and marks it as non-optional;
@@ -46440,21 +47281,24 @@ var (
 	formFieldTextFieldDefaultValueEntry = big.NewInt(1 << 9)
 	formFieldTextFieldActions           = big.NewInt(1 << 10)
 	formFieldTextFieldGroupID           = big.NewInt(1 << 11)
-	formFieldTextFieldPurpose           = big.NewInt(1 << 12)
-	formFieldTextFieldCreatedBy         = big.NewInt(1 << 13)
-	formFieldTextFieldCreatedAt         = big.NewInt(1 << 14)
-	formFieldTextFieldFilledBy          = big.NewInt(1 << 15)
-	formFieldTextFieldFilledByName      = big.NewInt(1 << 16)
-	formFieldTextFieldFilledAt          = big.NewInt(1 << 17)
-	formFieldTextFieldImportedBy        = big.NewInt(1 << 18)
-	formFieldTextFieldWidgets           = big.NewInt(1 << 19)
-	formFieldTextFieldValue             = big.NewInt(1 << 20)
-	formFieldTextFieldDefaultValue      = big.NewInt(1 << 21)
-	formFieldTextFieldMaxLength         = big.NewInt(1 << 22)
-	formFieldTextFieldMultiline         = big.NewInt(1 << 23)
-	formFieldTextFieldPassword          = big.NewInt(1 << 24)
-	formFieldTextFieldComb              = big.NewInt(1 << 25)
-	formFieldTextFieldFormat            = big.NewInt(1 << 26)
+	formFieldTextFieldAssignment        = big.NewInt(1 << 12)
+	formFieldTextFieldLockedBy          = big.NewInt(1 << 13)
+	formFieldTextFieldPurpose           = big.NewInt(1 << 14)
+	formFieldTextFieldPlaceholder       = big.NewInt(1 << 15)
+	formFieldTextFieldCreatedBy         = big.NewInt(1 << 16)
+	formFieldTextFieldCreatedAt         = big.NewInt(1 << 17)
+	formFieldTextFieldFilledBy          = big.NewInt(1 << 18)
+	formFieldTextFieldFilledByName      = big.NewInt(1 << 19)
+	formFieldTextFieldFilledAt          = big.NewInt(1 << 20)
+	formFieldTextFieldImportedBy        = big.NewInt(1 << 21)
+	formFieldTextFieldWidgets           = big.NewInt(1 << 22)
+	formFieldTextFieldValue             = big.NewInt(1 << 23)
+	formFieldTextFieldDefaultValue      = big.NewInt(1 << 24)
+	formFieldTextFieldMaxLength         = big.NewInt(1 << 25)
+	formFieldTextFieldMultiline         = big.NewInt(1 << 26)
+	formFieldTextFieldPassword          = big.NewInt(1 << 27)
+	formFieldTextFieldComb              = big.NewInt(1 << 28)
+	formFieldTextFieldFormat            = big.NewInt(1 << 29)
 )
 
 type FormFieldText struct {
@@ -46470,7 +47314,10 @@ type FormFieldText struct {
 	DefaultValueEntry *FormValueEntry     `json:"defaultValueEntry" url:"defaultValueEntry"`
 	Actions           *PdfFieldActions    `json:"actions,omitempty" url:"actions,omitempty"`
 	GroupID           *string             `json:"groupId,omitempty" url:"groupId,omitempty"`
+	Assignment        *FieldAssignment    `json:"assignment" url:"assignment"`
+	LockedBy          *FieldSignatureLock `json:"lockedBy,omitempty" url:"lockedBy,omitempty"`
 	Purpose           *string             `json:"purpose,omitempty" url:"purpose,omitempty"`
+	Placeholder       *string             `json:"placeholder,omitempty" url:"placeholder,omitempty"`
 	CreatedBy         *string             `json:"createdBy,omitempty" url:"createdBy,omitempty"`
 	CreatedAt         *time.Time          `json:"createdAt,omitempty" url:"createdAt,omitempty"`
 	FilledBy          *string             `json:"filledBy,omitempty" url:"filledBy,omitempty"`
@@ -46578,11 +47425,32 @@ func (f *FormFieldText) GetGroupID() *string {
 	return f.GroupID
 }
 
+func (f *FormFieldText) GetAssignment() *FieldAssignment {
+	if f == nil {
+		return nil
+	}
+	return f.Assignment
+}
+
+func (f *FormFieldText) GetLockedBy() *FieldSignatureLock {
+	if f == nil {
+		return nil
+	}
+	return f.LockedBy
+}
+
 func (f *FormFieldText) GetPurpose() *string {
 	if f == nil {
 		return nil
 	}
 	return f.Purpose
+}
+
+func (f *FormFieldText) GetPlaceholder() *string {
+	if f == nil {
+		return nil
+	}
+	return f.Placeholder
 }
 
 func (f *FormFieldText) GetCreatedBy() *string {
@@ -46781,11 +47649,32 @@ func (f *FormFieldText) SetGroupID(groupID *string) {
 	f.require(formFieldTextFieldGroupID)
 }
 
+// SetAssignment sets the Assignment field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FormFieldText) SetAssignment(assignment *FieldAssignment) {
+	f.Assignment = assignment
+	f.require(formFieldTextFieldAssignment)
+}
+
+// SetLockedBy sets the LockedBy field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FormFieldText) SetLockedBy(lockedBy *FieldSignatureLock) {
+	f.LockedBy = lockedBy
+	f.require(formFieldTextFieldLockedBy)
+}
+
 // SetPurpose sets the Purpose field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (f *FormFieldText) SetPurpose(purpose *string) {
 	f.Purpose = purpose
 	f.require(formFieldTextFieldPurpose)
+}
+
+// SetPlaceholder sets the Placeholder field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FormFieldText) SetPlaceholder(placeholder *string) {
+	f.Placeholder = placeholder
+	f.require(formFieldTextFieldPlaceholder)
 }
 
 // SetCreatedBy sets the CreatedBy field and marks it as non-optional;
@@ -46975,15 +47864,18 @@ var (
 	formFieldUnknownFieldDefaultValueEntry = big.NewInt(1 << 9)
 	formFieldUnknownFieldActions           = big.NewInt(1 << 10)
 	formFieldUnknownFieldGroupID           = big.NewInt(1 << 11)
-	formFieldUnknownFieldPurpose           = big.NewInt(1 << 12)
-	formFieldUnknownFieldCreatedBy         = big.NewInt(1 << 13)
-	formFieldUnknownFieldCreatedAt         = big.NewInt(1 << 14)
-	formFieldUnknownFieldFilledBy          = big.NewInt(1 << 15)
-	formFieldUnknownFieldFilledByName      = big.NewInt(1 << 16)
-	formFieldUnknownFieldFilledAt          = big.NewInt(1 << 17)
-	formFieldUnknownFieldImportedBy        = big.NewInt(1 << 18)
-	formFieldUnknownFieldWidgets           = big.NewInt(1 << 19)
-	formFieldUnknownFieldRawValue          = big.NewInt(1 << 20)
+	formFieldUnknownFieldAssignment        = big.NewInt(1 << 12)
+	formFieldUnknownFieldLockedBy          = big.NewInt(1 << 13)
+	formFieldUnknownFieldPurpose           = big.NewInt(1 << 14)
+	formFieldUnknownFieldPlaceholder       = big.NewInt(1 << 15)
+	formFieldUnknownFieldCreatedBy         = big.NewInt(1 << 16)
+	formFieldUnknownFieldCreatedAt         = big.NewInt(1 << 17)
+	formFieldUnknownFieldFilledBy          = big.NewInt(1 << 18)
+	formFieldUnknownFieldFilledByName      = big.NewInt(1 << 19)
+	formFieldUnknownFieldFilledAt          = big.NewInt(1 << 20)
+	formFieldUnknownFieldImportedBy        = big.NewInt(1 << 21)
+	formFieldUnknownFieldWidgets           = big.NewInt(1 << 22)
+	formFieldUnknownFieldRawValue          = big.NewInt(1 << 23)
 )
 
 type FormFieldUnknown struct {
@@ -46999,7 +47891,10 @@ type FormFieldUnknown struct {
 	DefaultValueEntry *FormValueEntry        `json:"defaultValueEntry" url:"defaultValueEntry"`
 	Actions           *PdfFieldActions       `json:"actions,omitempty" url:"actions,omitempty"`
 	GroupID           *string                `json:"groupId,omitempty" url:"groupId,omitempty"`
+	Assignment        *FieldAssignment       `json:"assignment" url:"assignment"`
+	LockedBy          *FieldSignatureLock    `json:"lockedBy,omitempty" url:"lockedBy,omitempty"`
 	Purpose           *string                `json:"purpose,omitempty" url:"purpose,omitempty"`
+	Placeholder       *string                `json:"placeholder,omitempty" url:"placeholder,omitempty"`
 	CreatedBy         *string                `json:"createdBy,omitempty" url:"createdBy,omitempty"`
 	CreatedAt         *time.Time             `json:"createdAt,omitempty" url:"createdAt,omitempty"`
 	FilledBy          *string                `json:"filledBy,omitempty" url:"filledBy,omitempty"`
@@ -47100,11 +47995,32 @@ func (f *FormFieldUnknown) GetGroupID() *string {
 	return f.GroupID
 }
 
+func (f *FormFieldUnknown) GetAssignment() *FieldAssignment {
+	if f == nil {
+		return nil
+	}
+	return f.Assignment
+}
+
+func (f *FormFieldUnknown) GetLockedBy() *FieldSignatureLock {
+	if f == nil {
+		return nil
+	}
+	return f.LockedBy
+}
+
 func (f *FormFieldUnknown) GetPurpose() *string {
 	if f == nil {
 		return nil
 	}
 	return f.Purpose
+}
+
+func (f *FormFieldUnknown) GetPlaceholder() *string {
+	if f == nil {
+		return nil
+	}
+	return f.Placeholder
 }
 
 func (f *FormFieldUnknown) GetCreatedBy() *string {
@@ -47261,11 +48177,32 @@ func (f *FormFieldUnknown) SetGroupID(groupID *string) {
 	f.require(formFieldUnknownFieldGroupID)
 }
 
+// SetAssignment sets the Assignment field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FormFieldUnknown) SetAssignment(assignment *FieldAssignment) {
+	f.Assignment = assignment
+	f.require(formFieldUnknownFieldAssignment)
+}
+
+// SetLockedBy sets the LockedBy field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FormFieldUnknown) SetLockedBy(lockedBy *FieldSignatureLock) {
+	f.LockedBy = lockedBy
+	f.require(formFieldUnknownFieldLockedBy)
+}
+
 // SetPurpose sets the Purpose field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (f *FormFieldUnknown) SetPurpose(purpose *string) {
 	f.Purpose = purpose
 	f.require(formFieldUnknownFieldPurpose)
+}
+
+// SetPlaceholder sets the Placeholder field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FormFieldUnknown) SetPlaceholder(placeholder *string) {
+	f.Placeholder = placeholder
+	f.require(formFieldUnknownFieldPlaceholder)
 }
 
 // SetCreatedBy sets the CreatedBy field and marks it as non-optional;
@@ -63011,9 +63948,10 @@ var (
 	widgetAnnotationFieldTextAlign         = big.NewInt(1 << 42)
 	widgetAnnotationFieldCaption           = big.NewInt(1 << 43)
 	widgetAnnotationFieldCheckStyle        = big.NewInt(1 << 44)
-	widgetAnnotationFieldField             = big.NewInt(1 << 45)
-	widgetAnnotationFieldFieldKind         = big.NewInt(1 << 46)
-	widgetAnnotationFieldHasMark           = big.NewInt(1 << 47)
+	widgetAnnotationFieldLayout            = big.NewInt(1 << 45)
+	widgetAnnotationFieldField             = big.NewInt(1 << 46)
+	widgetAnnotationFieldFieldKind         = big.NewInt(1 << 47)
+	widgetAnnotationFieldHasMark           = big.NewInt(1 << 48)
 )
 
 type WidgetAnnotation struct {
@@ -63062,6 +64000,7 @@ type WidgetAnnotation struct {
 	TextAlign         WidgetAnnotationTextAlign   `json:"textAlign" url:"textAlign"`
 	Caption           *string                     `json:"caption,omitempty" url:"caption,omitempty"`
 	CheckStyle        *WidgetAnnotationCheckStyle `json:"checkStyle,omitempty" url:"checkStyle,omitempty"`
+	Layout            *WidgetAnnotationLayout     `json:"layout,omitempty" url:"layout,omitempty"`
 	Field             *FormFieldRef               `json:"field,omitempty" url:"field,omitempty"`
 	// Its field's family. A newer server can add families: read one your client doesn't know as `unknown`.
 	FieldKind WidgetAnnotationFieldKind `json:"fieldKind" url:"fieldKind"`
@@ -63387,6 +64326,13 @@ func (w *WidgetAnnotation) GetCheckStyle() *WidgetAnnotationCheckStyle {
 		return nil
 	}
 	return w.CheckStyle
+}
+
+func (w *WidgetAnnotation) GetLayout() *WidgetAnnotationLayout {
+	if w == nil {
+		return nil
+	}
+	return w.Layout
 }
 
 func (w *WidgetAnnotation) GetField() *FormFieldRef {
@@ -63737,6 +64683,13 @@ func (w *WidgetAnnotation) SetCaption(caption *string) {
 func (w *WidgetAnnotation) SetCheckStyle(checkStyle *WidgetAnnotationCheckStyle) {
 	w.CheckStyle = checkStyle
 	w.require(widgetAnnotationFieldCheckStyle)
+}
+
+// SetLayout sets the Layout field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WidgetAnnotation) SetLayout(layout *WidgetAnnotationLayout) {
+	w.Layout = layout
+	w.require(widgetAnnotationFieldLayout)
 }
 
 // SetField sets the Field field and marks it as non-optional;
@@ -64116,6 +65069,43 @@ func (w WidgetAnnotationFieldKind) Ptr() *WidgetAnnotationFieldKind {
 	return &w
 }
 
+type WidgetAnnotationLayout string
+
+const (
+	WidgetAnnotationLayoutCaption      WidgetAnnotationLayout = "caption"
+	WidgetAnnotationLayoutImage        WidgetAnnotationLayout = "image"
+	WidgetAnnotationLayoutCaptionBelow WidgetAnnotationLayout = "caption-below"
+	WidgetAnnotationLayoutCaptionAbove WidgetAnnotationLayout = "caption-above"
+	WidgetAnnotationLayoutCaptionRight WidgetAnnotationLayout = "caption-right"
+	WidgetAnnotationLayoutCaptionLeft  WidgetAnnotationLayout = "caption-left"
+	WidgetAnnotationLayoutCaptionOver  WidgetAnnotationLayout = "caption-over"
+)
+
+func NewWidgetAnnotationLayoutFromString(s string) (WidgetAnnotationLayout, error) {
+	switch s {
+	case "caption":
+		return WidgetAnnotationLayoutCaption, nil
+	case "image":
+		return WidgetAnnotationLayoutImage, nil
+	case "caption-below":
+		return WidgetAnnotationLayoutCaptionBelow, nil
+	case "caption-above":
+		return WidgetAnnotationLayoutCaptionAbove, nil
+	case "caption-right":
+		return WidgetAnnotationLayoutCaptionRight, nil
+	case "caption-left":
+		return WidgetAnnotationLayoutCaptionLeft, nil
+	case "caption-over":
+		return WidgetAnnotationLayoutCaptionOver, nil
+	}
+	var t WidgetAnnotationLayout
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (w WidgetAnnotationLayout) Ptr() *WidgetAnnotationLayout {
+	return &w
+}
+
 var (
 	widgetAnnotationRectFieldX      = big.NewInt(1 << 0)
 	widgetAnnotationRectFieldY      = big.NewInt(1 << 1)
@@ -64460,9 +65450,10 @@ var (
 	widgetPatchFieldTextAlign         = big.NewInt(1 << 42)
 	widgetPatchFieldCaption           = big.NewInt(1 << 43)
 	widgetPatchFieldCheckStyle        = big.NewInt(1 << 44)
-	widgetPatchFieldField             = big.NewInt(1 << 45)
-	widgetPatchFieldFieldKind         = big.NewInt(1 << 46)
-	widgetPatchFieldHasMark           = big.NewInt(1 << 47)
+	widgetPatchFieldLayout            = big.NewInt(1 << 45)
+	widgetPatchFieldField             = big.NewInt(1 << 46)
+	widgetPatchFieldFieldKind         = big.NewInt(1 << 47)
+	widgetPatchFieldHasMark           = big.NewInt(1 << 48)
 )
 
 type WidgetPatch struct {
@@ -64511,6 +65502,7 @@ type WidgetPatch struct {
 	TextAlign         *WidgetPatchTextAlign   `json:"textAlign,omitempty" url:"textAlign,omitempty"`
 	Caption           *string                 `json:"caption,omitempty" url:"caption,omitempty"`
 	CheckStyle        *WidgetPatchCheckStyle  `json:"checkStyle,omitempty" url:"checkStyle,omitempty"`
+	Layout            *WidgetPatchLayout      `json:"layout,omitempty" url:"layout,omitempty"`
 	Field             any                     `json:"field,omitempty" url:"field,omitempty"`
 	FieldKind         any                     `json:"fieldKind,omitempty" url:"fieldKind,omitempty"`
 	HasMark           any                     `json:"hasMark,omitempty" url:"hasMark,omitempty"`
@@ -64835,6 +65827,13 @@ func (w *WidgetPatch) GetCheckStyle() *WidgetPatchCheckStyle {
 		return nil
 	}
 	return w.CheckStyle
+}
+
+func (w *WidgetPatch) GetLayout() *WidgetPatchLayout {
+	if w == nil {
+		return nil
+	}
+	return w.Layout
 }
 
 func (w *WidgetPatch) GetField() any {
@@ -65185,6 +66184,13 @@ func (w *WidgetPatch) SetCaption(caption *string) {
 func (w *WidgetPatch) SetCheckStyle(checkStyle *WidgetPatchCheckStyle) {
 	w.CheckStyle = checkStyle
 	w.require(widgetPatchFieldCheckStyle)
+}
+
+// SetLayout sets the Layout field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WidgetPatch) SetLayout(layout *WidgetPatchLayout) {
+	w.Layout = layout
+	w.require(widgetPatchFieldLayout)
 }
 
 // SetField sets the Field field and marks it as non-optional;
@@ -65570,6 +66576,43 @@ func NewWidgetPatchCheckStyleFromString(s string) (WidgetPatchCheckStyle, error)
 }
 
 func (w WidgetPatchCheckStyle) Ptr() *WidgetPatchCheckStyle {
+	return &w
+}
+
+type WidgetPatchLayout string
+
+const (
+	WidgetPatchLayoutCaption      WidgetPatchLayout = "caption"
+	WidgetPatchLayoutImage        WidgetPatchLayout = "image"
+	WidgetPatchLayoutCaptionBelow WidgetPatchLayout = "caption-below"
+	WidgetPatchLayoutCaptionAbove WidgetPatchLayout = "caption-above"
+	WidgetPatchLayoutCaptionRight WidgetPatchLayout = "caption-right"
+	WidgetPatchLayoutCaptionLeft  WidgetPatchLayout = "caption-left"
+	WidgetPatchLayoutCaptionOver  WidgetPatchLayout = "caption-over"
+)
+
+func NewWidgetPatchLayoutFromString(s string) (WidgetPatchLayout, error) {
+	switch s {
+	case "caption":
+		return WidgetPatchLayoutCaption, nil
+	case "image":
+		return WidgetPatchLayoutImage, nil
+	case "caption-below":
+		return WidgetPatchLayoutCaptionBelow, nil
+	case "caption-above":
+		return WidgetPatchLayoutCaptionAbove, nil
+	case "caption-right":
+		return WidgetPatchLayoutCaptionRight, nil
+	case "caption-left":
+		return WidgetPatchLayoutCaptionLeft, nil
+	case "caption-over":
+		return WidgetPatchLayoutCaptionOver, nil
+	}
+	var t WidgetPatchLayout
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (w WidgetPatchLayout) Ptr() *WidgetPatchLayout {
 	return &w
 }
 
