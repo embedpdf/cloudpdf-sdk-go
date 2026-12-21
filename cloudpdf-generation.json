@@ -1,12 +1,12 @@
 {
   "language": "go",
-  "canonicalVersion": "3.8.0",
-  "sdkVersion": "3.8.0",
+  "canonicalVersion": "3.9.0",
+  "sdkVersion": "3.9.0",
   "source": {
     "repository": "embedpdf/embed-pdf-viewer",
     "openapi": "cloudpdf/contract/openapi.json",
-    "openapiSha256": "a208aab177c4f0d92749f846aad35ff412e281a66e5ea45319eb555d899ef756",
-    "gitCommit": "c86259b4e97d1e3a4da8d6095dfcbbde7fa1d424",
+    "openapiSha256": "4a61e67068a4344685d8918c5c5e749ebb8df7bf452021d7372a3e232f415e89",
+    "gitCommit": "401af2f8dbf90b36b7b6dcad165cf80ff31fa791",
     "gitCommitIsDirty": false
   },
   "fern": {
